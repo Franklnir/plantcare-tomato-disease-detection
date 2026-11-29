@@ -1,0 +1,13 @@
+{
+  "total_samples": 36320,
+  "train_samples": 23248,
+  "val_samples": 5810,
+  "test_samples": 7262,
+  "train_ratio": 0.6401,
+  "val_ratio": 0.16,
+  "test_ratio": 0.1999,
+  "group_leakage": 0,
+  "sha_leakage": 0,
+  "pixel_leakage": 0,
+  "status": "PASS"
+}

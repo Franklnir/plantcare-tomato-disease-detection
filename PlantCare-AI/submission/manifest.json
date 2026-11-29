@@ -1,0 +1,48 @@
+{
+  "project": "PlantCare-AI",
+  "course": "TIF701 Kecerdasan Buatan (Gasal 2026/2027)",
+  "lecturer": "Donny Maulana, S.Kom., M.M.S.I.",
+  "group": "Kelompok 1",
+  "files": [
+    {
+      "key": "report_pdf",
+      "filename": "Kelompok_01_TIF701_Laporan.pdf",
+      "description": "Laporan Lengkap Proyek Akhir TIF701 (Format PDF)",
+      "size_bytes": 797813,
+      "size_mb": 0.76,
+      "sha256": "d26dac4481311e2059255c7a667653715489b156d995aee504e4b20f096c0584"
+    },
+    {
+      "key": "report_docx",
+      "filename": "Kelompok_01_TIF701_Laporan.docx",
+      "description": "Laporan Lengkap Proyek Akhir TIF701 (Format Word DOCX)",
+      "size_bytes": 1488243,
+      "size_mb": 1.42,
+      "sha256": "a1fb9c33a812935d68b65f73e4ad8d4239b4dcf38c45715f3e5bc2444656d2c2"
+    },
+    {
+      "key": "presentation_pptx",
+      "filename": "Kelompok_01_TIF701_Presentasi.pptx",
+      "description": "Slide Presentasi Sidang Proyek Akhir 12 Halaman (PPTX)",
+      "size_bytes": 68003,
+      "size_mb": 0.06,
+      "sha256": "2c388810ad5888fc57b329488f2a956afe757a92a55ed96e53cde0fa59ffc029"
+    },
+    {
+      "key": "code_bundle",
+      "filename": "Kelompok_01_TIF701_Kode_Program.zip",
+      "description": "Paket Kode Sumber Lengkap & Reproducible (ZIP)",
+      "size_bytes": 327294,
+      "size_mb": 0.31,
+      "sha256": "3cf57bfd05ebb15a7452ad4890d4e700f0d2898d66c5359e7bb1442b76dcda01"
+    },
+    {
+      "key": "release_model",
+      "filename": "model.keras",
+      "description": "Bobot Model Release Terlatih Keras v3",
+      "size_bytes": 47340620,
+      "size_mb": 45.15,
+      "sha256": "270e05ce7e1eb59082d56cf140d357fdd417808c5d692cfd037ae88681d2a484"
+    }
+  ]
+}

@@ -1,0 +1,18 @@
+{
+  "selected_model": "efficientnetv2b2",
+  "rule": "max(val_macro_f1) with tie-breaker min(val_loss)",
+  "validation_scores": {
+    "custom_cnn": {
+      "val_macro_f1": 0.12655311393016994,
+      "val_loss": 8.494282722473145,
+      "checkpoint": "/content/PlantCare-AI/runs/custom_cnn/checkpoints/best_model.keras"
+    },
+    "efficientnetv2b2": {
+      "val_macro_f1": 0.6250082040343921,
+      "val_loss": 1.0447547435760498,
+      "checkpoint": "/content/PlantCare-AI/runs/efficientnetv2b2/checkpoints/best_model.keras"
+    }
+  },
+  "status": "LOCKED",
+  "timestamp": "2026-11-29T06:48:47Z"
+}

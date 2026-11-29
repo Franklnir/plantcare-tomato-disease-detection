@@ -1,0 +1,11 @@
+class_id,class_name,display_name,precision,recall,f1_score,support
+0,Tomato___Bacterial_spot,Bercak bakteri,0.0,0.0,0.0,852
+1,Tomato___Early_blight,Hawar awal,0.0,0.0,0.0,400
+2,Tomato___Late_blight,Hawar akhir,0.0,0.0,0.0,760
+3,Tomato___Leaf_Mold,Kapang daun,0.0,0.0,0.0,380
+4,Tomato___Septoria_leaf_spot,Bercak Septoria,0.0,0.0,0.0,712
+5,Tomato___Spider_mites Two-spotted_spider_mite,Tungau laba-laba,0.0,0.0,0.0,668
+6,Tomato___Target_Spot,Bercak target,0.0,0.0,0.0,564
+7,Tomato___Tomato_Yellow_Leaf_Curl_Virus,Virus keriting daun kuning,0.3943,0.9239,0.5527,2142
+8,Tomato___Tomato_mosaic_virus,Virus mosaik,0.1021,0.4467,0.1663,150
+9,Tomato___healthy,Sehat,0.385,0.9637,0.5502,634

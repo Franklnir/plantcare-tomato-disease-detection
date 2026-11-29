@@ -1,0 +1,22 @@
+[build-system]
+requires = ["setuptools>=61.0"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "plantcare"
+version = "1.0.0"
+description = "PlantCare AI: Tomato Leaf Disease Classification using Custom CNN and EfficientNetV2B2"
+readme = "README.md"
+requires-python = ">=3.10"
+dependencies = [
+    "tensorflow>=2.15.0",
+    "numpy>=1.24.0",
+    "pandas>=2.0.0",
+    "scikit-learn>=1.3.0",
+    "Pillow>=10.0.0",
+    "matplotlib>=3.8.0",
+    "PyYAML>=6.0.1",
+]
+
+[tool.setuptools.packages.find]
+where = ["src"]

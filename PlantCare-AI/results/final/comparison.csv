@@ -1,0 +1,3 @@
+Model,Pretrained,Parameters,File Size (MB),Train Time (s),Latency Med/P95 (ms),Test Accuracy,Macro Precision,Macro Recall,Macro-F1,Weighted-F1,Total Errors
+Custom CNN (Baseline),None (Random Init),"111,722",1.36,1210.6,16.02 / 19.76,36.59%,8.81%,23.34%,12.69%,21.45%,4605
+EfficientNetV2B2,ImageNet-1k,"8,783,464",45.15,5390.7,415.57 / 608.55,69.43%,73.61%,62.94%,62.58%,70.16%,2220
