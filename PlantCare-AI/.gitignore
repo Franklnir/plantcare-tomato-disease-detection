@@ -23,8 +23,10 @@ wheels/
 .installed.cfg
 *.egg
 
-# Jupyter Notebook Checkpoints
+# Jupyter Notebook Checkpoints & Tests
 .ipynb_checkpoints
+.pytest_cache/
+__pycache__/
 
 # Temporary Demo Files
 _temp_infer.jpg

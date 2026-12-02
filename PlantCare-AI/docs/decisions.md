@@ -5,7 +5,7 @@
 - **Status:** Diterima (Mengikat sesuai keputusan kelompok dan instruksi pengguna)
 - **Konteks:** Diperlukan model transfer learning yang modern, efisien, dengan kapasitas representasi lebih tinggi dari B0 namun ramah komputasi.
 - **Keputusan:** Menggunakan `EfficientNetV2B2` pretrained ImageNet (bobot Keras Applications) dengan head khusus 10 kelas.
-- **Konsekuensi:** Ukuran bobot referensi ~42 MB, 10.2 juta parameter. Diperlukan dua fase training: Feature Extraction (base frozen) dan Fine-Tuning (unfreeze 30 layer terakhir, BatchNormalization tetap frozen, LR rendah 1e-5).
+- **Konsekuensi:** Referensi literatur B2 adalah ~42 MB (~10,2 juta parameter) [2]; pada implementasi aktual proyek ini menggunakan Keras Applications dengan head `GAP + Dropout(0.3) + Dense(10, Softmax)`, bobot terlatih aktual berjumlah 8.783.464 parameter dengan ukuran berkas rilis `.keras` sebesar 45,15 MB. Pelatihan memakai dua fase: Feature Extraction (base frozen) dan Fine-Tuning (unfreeze 30 layer terakhir, BatchNormalization tetap frozen, LR rendah 1e-5).
 
 ## ADR-002: Pemilihan Model Baseline Custom CNN From Scratch
 - **Tanggal:** 28 November 2026

@@ -43,7 +43,7 @@ def test_single_image(img_path):
     print("="*60)
     print(f"  Diagnosis Utama : {top1['display_name']} ({top1['label']})")
     print(f"  Tingkat Keyakinan: {top1['confidence']*100:.2f}%")
-    print(f"  Latensi Inferensi: {res['latency_ms']:.2f} ms")
+    print(f"  Latensi Inferensi: {res['inference_ms']:.2f} ms")
     print("\n  Top-3 Probabilitas:")
     for item in res["top_k"]:
         bar = "█" * int(item['confidence'] * 25)

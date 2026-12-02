@@ -47,7 +47,7 @@ Saat `python demo.py` dijalankan, Anda akan disajikan menu interaktif:
 
 ### Penjelasan Setiap Opsi:
 1. **[1] Uji Citra Sampel Asli PlantVillage**:
-   Menampilkan daftar 6 sampel citra daun tomat autentik (daun sehat, bercak bakteri, hawar awal, hawar akhir, bercak septoria, virus kuning keriting). Model akan melakukan inferensi di terminal, menampilkan Top-3 prediksi probabilitas, latensi inferensi, diagnosis penyakit, gejala, dan rekomendasi agronomi penanganan. Di akhir prediksi CLI, terdapat opsi untuk melihat visualisasi kartu diagnosis di browser jika diinginkan.
+   Menampilkan daftar 10 sampel citra daun tomat autentik dari seluruh 10 kelas (daun sehat, bercak bakteri, hawar awal, hawar akhir, kapang daun, bercak septoria, tungau laba-laba, bercak sasaran, virus kuning keriting, virus mosaik). Model akan melakukan inferensi di terminal, menampilkan Top-3 prediksi probabilitas, latensi inferensi, diagnosis penyakit, gejala, dan rekomendasi agronomi penanganan. Di akhir prediksi CLI, terdapat opsi untuk melihat visualisasi kartu diagnosis di browser jika diinginkan.
 2. **[2] Uji Citra Daun Kustom / Mandiri**:
    Memungkinkan pengguna mengetikkan path atau melakukan drag & drop berkas citra daun sembarang (`.jpg` / `.png`) dari komputer untuk langsung didiagnosis oleh model.
 3. **[3] Uji Cepat Seluruh Sampel Demo (Batch Table)**:
@@ -61,10 +61,10 @@ Saat `python demo.py` dijalankan, Anda akan disajikan menu interaktif:
 
 ## 3. Berkas Luaran Pengumpulan Tugas (Folder `submission/`)
 
-1. **`Kelompok_01_TIF701_Laporan.pdf`** (797 KB): Laporan lengkap proyek akhir 20 halaman (14 halaman teks isi utama, memenuhi ketentuan dosen 10–15 halaman), format IEEE 12 referensi, 6 gambar grafik resolusi tinggi, tabel hasil aktual tanpa placeholder.
-2. **`Kelompok_01_TIF701_Laporan.docx`** (1.42 MB): Master naskah laporan format Microsoft Word.
-3. **`Kelompok_01_TIF701_Presentasi.pptx`** (68 KB): Slide presentasi sidang 12 slide dengan kartu metrik dan catatan pembicara (speaker notes).
-4. **`Kelompok_01_TIF701_Kode_Program.zip`** (251 KB): Paket kode program lengkap, mandiri, dan reproducible beserta skrip demo dan sampel citra.
+1. **`Kelompok_01_TIF701_Laporan.pdf`** (1,18 MB): Laporan lengkap proyek akhir 20 halaman (14 halaman teks isi utama BAB I–VII, memenuhi ketentuan dosen 10–15 halaman), format IEEE 12 referensi, 10 gambar diagram alur/arsitektur/grafik/contoh, serta 8 tabel lengkap sesuai hasil aktual.
+2. **`Kelompok_01_TIF701_Laporan.docx`** (7,41 MB): Master naskah laporan format Microsoft Word (siap isi Nama & NIM anggota pada tabel sampul/lampiran).
+3. **`Kelompok_01_TIF701_Presentasi.pptx`** (7,11 MB): Slide presentasi sidang 12 slide terintegrasi grafik, diagram arsitektur, matriks konfusi, kartu metrik, dan speaker notes.
+4. **`Kelompok_01_TIF701_Kode_Program.zip`** (7,67 MB): Paket kode program lengkap, konfigurasi, test `pytest`, artefak eksperimen, skrip demo, dan 10 sampel citra.
 5. **`model.keras`** (45.15 MB, SHA256: `270e05ce7e...`): Bobot model release final Keras v3 terlatih GPU Tesla T4.
 6. **`manifest.json`**: Daftar inventaris berkas, ukuran, dan checksum SHA256 seluruh deliverable.
 
@@ -83,6 +83,6 @@ Evaluasi dilakukan pada 7.262 citra test set yang dikunci rapat menggunakan prot
 | **Weighted-F1 Score** | 21.45% | **70.16%** | Model B unggul substansial (+48.71%) |
 | **Jumlah Parameter** | 111.722 | 8.783.464 | Model A 78x lebih ringan |
 | **Ukuran File Bobot** | 1.36 MB | 45.15 MB | Model A 33x lebih kecil |
-| **Latensi Inferensi CPU** | 16.02 ms | 415.57 ms | Model A 26x lebih responsif |
-| **Total Kesalahan Prediksi** | 4.605 dari 7.262 | **2.220 dari 7.262** | Model B mereduksi kesalahan hingga 52% |
+| **Latensi Batch-1 (GPU T4 Eager)** | 16.02 ms | 415.57 ms | Model A ~26x lebih responsif |
+| **Total Kesalahan Prediksi** | 4.605 dari 7.262 | **2.220 dari 7.262** | Model B mereduksi kesalahan hingga 51.8% |
 | **Status Seleksi Protokol** | Ditolak (Underfitting) | **TERPILIH RESMI** | Memenuhi seluruh syarat akurasi & generalisasi |
