@@ -24,17 +24,17 @@
       "key": "presentation_pptx",
       "filename": "Kelompok_01_TIF701_Presentasi.pptx",
       "description": "Slide Presentasi Sidang Proyek Akhir 12 Halaman (PPTX)",
-      "size_bytes": 6339912,
-      "size_mb": 6.05,
-      "sha256": "b5bc87e0ddb3ce3c6fce52f8a80f0211ffe5b90e74134f8e4729f1e19a670a2f"
+      "size_bytes": 6470375,
+      "size_mb": 6.17,
+      "sha256": "7dfa160d488c3ca26f6bb6481ead75719217e15823a54b65d6dd64270f52ee4f"
     },
     {
       "key": "code_bundle",
       "filename": "Kelompok_01_TIF701_Kode_Program.zip",
       "description": "Paket Kode Sumber Lengkap & Reproducible (ZIP)",
-      "size_bytes": 6925374,
-      "size_mb": 6.6,
-      "sha256": "509a65d882f685ce35f955114786e977e72a58172f5b6bcbb0cd83b5e33c9680"
+      "size_bytes": 6931905,
+      "size_mb": 6.61,
+      "sha256": "2dd961f73992644774f1766811446a9245519297f78a932da541db3a433cab72"
     },
     {
       "key": "release_model",
