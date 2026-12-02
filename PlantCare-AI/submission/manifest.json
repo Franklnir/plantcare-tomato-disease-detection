@@ -8,33 +8,33 @@
       "key": "report_pdf",
       "filename": "Kelompok_01_TIF701_Laporan.pdf",
       "description": "Laporan Lengkap Proyek Akhir TIF701 (Format PDF)",
-      "size_bytes": 1232183,
-      "size_mb": 1.18,
-      "sha256": "83ca982bf2c8c3cfb0cffdeb74424f4f1a82c7b8b16b208f4061571cbb7fa3e6"
+      "size_bytes": 1192622,
+      "size_mb": 1.14,
+      "sha256": "108d2cf6f0a4c86bd5a54d4fef763816deb61e13f5c640bbeec714ea19cca725"
     },
     {
       "key": "report_docx",
       "filename": "Kelompok_01_TIF701_Laporan.docx",
       "description": "Laporan Lengkap Proyek Akhir TIF701 (Format Word DOCX)",
-      "size_bytes": 7772328,
-      "size_mb": 7.41,
-      "sha256": "351d04658b2941a20c4c9f5e145863d842cc16f1830fb357fc175cdeece2a235"
+      "size_bytes": 6652130,
+      "size_mb": 6.34,
+      "sha256": "23c1f3c342ec427bb6b31ada210fb55e6892a6398618709c8a238a30bf877585"
     },
     {
       "key": "presentation_pptx",
       "filename": "Kelompok_01_TIF701_Presentasi.pptx",
       "description": "Slide Presentasi Sidang Proyek Akhir 12 Halaman (PPTX)",
-      "size_bytes": 7460111,
-      "size_mb": 7.11,
-      "sha256": "5588d294fd49d161f0165ec9e24cb45560aa5933e9814220d5100afb7405d235"
+      "size_bytes": 6339912,
+      "size_mb": 6.05,
+      "sha256": "b5bc87e0ddb3ce3c6fce52f8a80f0211ffe5b90e74134f8e4729f1e19a670a2f"
     },
     {
       "key": "code_bundle",
       "filename": "Kelompok_01_TIF701_Kode_Program.zip",
       "description": "Paket Kode Sumber Lengkap & Reproducible (ZIP)",
-      "size_bytes": 8044418,
-      "size_mb": 7.67,
-      "sha256": "0953352a98f43334d6e5d9843335ae56e4466767f3d5f8a079ad5db574e97016"
+      "size_bytes": 6925374,
+      "size_mb": 6.6,
+      "sha256": "509a65d882f685ce35f955114786e977e72a58172f5b6bcbb0cd83b5e33c9680"
     },
     {
       "key": "release_model",
