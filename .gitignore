@@ -28,9 +28,10 @@ wheels/
 .pytest_cache/
 __pycache__/
 
-# Temporary Demo Files
+# Temporary Demo & Local Convenience Package Files
 _temp_infer.jpg
 _preview_result.html
+KUMPULAN_TUGAS_KELOMPOK_01_TIF701/
 
 # Environment variables
 .env
