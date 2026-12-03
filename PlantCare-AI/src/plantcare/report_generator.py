@@ -268,7 +268,7 @@ def build_academic_report(base_dir: Path, output_docx: Path):
     p_meta.alignment = WD_ALIGN_PARAGRAPH.CENTER
     p_meta.paragraph_format.space_after = Pt(20)
     r_me = p_meta.add_run(
-        "Tahun Akademik / Semester: Gasal 2026–2027 / Semester 5\n"
+        "Tahun Akademik / Semester: Gasal 2026–2027 / Semester 7\n"
         "Dosen Pengampu: Donny Maulana, S.Kom., M.M.S.I.\n\n"
         "DISUSUN OLEH: KELOMPOK 1"
     )
