@@ -69,7 +69,7 @@ def add_caption(doc, text, is_table=False):
     p.paragraph_format.space_after = Pt(6) if is_table else Pt(8)
     run = p.add_run(text)
     run.font.name = "Times New Roman"
-    run.font.size = Pt(10)
+    run.font.size = Pt(11)
     run.font.italic = True
     run.font.color.rgb = RGBColor(50, 50, 50)
     return p
@@ -112,8 +112,8 @@ def add_equation(doc, tokens, eq_label):
         p.paragraph_format.line_spacing = 1.15
         p.paragraph_format.space_before = Pt(2)
         p.paragraph_format.space_after = Pt(2)
-    add_rich_runs(c_eq.paragraphs[0], tokens, size=11.5)
-    add_rich_runs(c_num.paragraphs[0], [(eq_label, "normal")], size=11.5)
+    add_rich_runs(c_eq.paragraphs[0], tokens, size=12.0)
+    add_rich_runs(c_num.paragraphs[0], [(eq_label, "normal")], size=12.0)
     p_sp = doc.add_paragraph()
     p_sp.paragraph_format.space_before = Pt(0)
     p_sp.paragraph_format.space_after = Pt(2)
@@ -189,6 +189,18 @@ def _style_table_cell(cell, font_size=9.0, bold=False, align=WD_ALIGN_PARAGRAPH.
                 r.font.bold = True
 
 
+def _style_header_row(table, titles, font_size=10.5, pad=(40, 40, 55, 55)):
+    """Populate and lock a table header row so it repeats across page breaks and never orphans."""
+    set_row_cant_split(table.rows[0], is_header=True)
+    cells = table.rows[0].cells
+    for idx, title in enumerate(titles):
+        cells[idx].text = title
+        set_cell_background(cells[idx], "EDF2F7")
+        set_cell_margins(cells[idx], top=pad[0], bottom=pad[1], left=pad[2], right=pad[3])
+        _style_table_cell(cells[idx], font_size=font_size, bold=True, align=WD_ALIGN_PARAGRAPH.CENTER)
+        cells[idx].paragraphs[0].paragraph_format.keep_with_next = True
+
+
 def build_academic_report(base_dir: Path, output_docx: Path, page_map: dict | None = None):
     page_map = page_map or {}
     data = load_artifacts(base_dir)
@@ -236,7 +248,7 @@ def build_academic_report(base_dir: Path, output_docx: Path, page_map: dict | No
         hp.alignment = WD_ALIGN_PARAGRAPH.RIGHT
         hrun = hp.add_run("TIF701 Kecerdasan Buatan — Proyek Akhir Kelompok 1 (PlantCare-AI)")
         hrun.font.name = "Times New Roman"
-        hrun.font.size = Pt(8.5)
+        hrun.font.size = Pt(9.5)
         hrun.font.italic = True
         hrun.font.color.rgb = RGBColor(100, 100, 100)
 
@@ -244,7 +256,7 @@ def build_academic_report(base_dir: Path, output_docx: Path, page_map: dict | No
         fp.alignment = WD_ALIGN_PARAGRAPH.CENTER
         frun = fp.add_run("Program Studi S1 Teknik Informatika | Halaman ")
         frun.font.name = "Times New Roman"
-        frun.font.size = Pt(9)
+        frun.font.size = Pt(10)
         frun.font.color.rgb = RGBColor(90, 90, 90)
         fp._p.append(parse_xml(r'<w:fldSimple %s w:instr="PAGE"/>' % nsdecls('w')))
 
@@ -327,15 +339,7 @@ def build_academic_report(base_dir: Path, output_docx: Path, page_map: dict | No
     # Identitas Anggota pada Sampul (sesuai Bagian D: Nama, NIM, Peran - non-fabricated fields)
     tab_cov = doc.add_table(rows=1, cols=4)
     tab_cov.alignment = WD_TABLE_ALIGNMENT.CENTER
-    hdr = tab_cov.rows[0].cells
-    hdr[0].text = "Anggota"
-    hdr[1].text = "Nama Lengkap & NIM"
-    hdr[2].text = "Peran Utama"
-    hdr[3].text = "Bagian Laporan & Fokus Kerja"
-    for c in hdr:
-        set_cell_background(c, "EDF2F7")
-        set_cell_margins(c)
-        _style_table_cell(c, font_size=10, bold=True, align=WD_ALIGN_PARAGRAPH.CENTER)
+    _style_header_row(tab_cov, ["Anggota", "Nama Lengkap & NIM", "Peran Utama", "Bagian Laporan & Fokus Kerja"], font_size=10.5)
 
     members_rows = [
         ("Irsyad\nNIM: 312310512", "Koordinator & Training Model", "Perancangan arsitektur Model A & B, pipeline training GPU Tesla T4, tuning & Bab IV–V."),
@@ -349,8 +353,8 @@ def build_academic_report(base_dir: Path, output_docx: Path, page_map: dict | No
         row = row_obj.cells
         row[0].text, row[1].text, row[2].text, row[3].text = f"Anggota {members_rows.index((nm, pr, fg)) + 1}", nm, pr, fg
         for idx_c, c in enumerate(row):
-            set_cell_margins(c)
-            _style_table_cell(c, font_size=9.5, bold=(idx_c == 0))
+            set_cell_margins(c, top=45, bottom=45, left=70, right=70)
+            _style_table_cell(c, font_size=10.0, bold=(idx_c == 0))
     set_table_borders(tab_cov)
     add_caption(doc, "Tabel 1. Identitas dan Pembagian Kerja Awal Kelompok 1 TIF701", is_table=True)
 
@@ -384,18 +388,18 @@ def build_academic_report(base_dir: Path, output_docx: Path, page_map: dict | No
         p_b.paragraph_format.space_after = Pt(4)
         rb = p_b.add_run(body)
         rb.font.name = "Times New Roman"
-        rb.font.size = Pt(11)
+        rb.font.size = Pt(12)
         rb.font.italic = italic
 
         p_k = doc.add_paragraph()
-        p_k.paragraph_format.space_after = Pt(10)
+        p_k.paragraph_format.space_after = Pt(4)
         rk1 = p_k.add_run(kw_lbl)
         rk1.font.name = "Times New Roman"
-        rk1.font.size = Pt(10.5)
+        rk1.font.size = Pt(12)
         rk1.font.bold = True
         rk2 = p_k.add_run(kw_txt)
         rk2.font.name = "Times New Roman"
-        rk2.font.size = Pt(10.5)
+        rk2.font.size = Pt(12)
         rk2.font.italic = italic
 
     add_abs(
@@ -413,8 +417,8 @@ def build_academic_report(base_dir: Path, output_docx: Path, page_map: dict | No
         italic=True
     )
 
-    doc.add_page_break()
     p_toc_title = doc.add_paragraph()
+    p_toc_title.paragraph_format.page_break_before = True
     p_toc_title.alignment = WD_ALIGN_PARAGRAPH.CENTER
     p_toc_title.paragraph_format.space_before = Pt(2)
     p_toc_title.paragraph_format.space_after = Pt(6)
@@ -425,12 +429,12 @@ def build_academic_report(base_dir: Path, output_docx: Path, page_map: dict | No
 
     def add_toc_block(heading_txt, items):
         ph = doc.add_paragraph()
-        ph.paragraph_format.space_before = Pt(5)
-        ph.paragraph_format.space_after = Pt(2)
+        ph.paragraph_format.space_before = Pt(8)
+        ph.paragraph_format.space_after = Pt(3)
         ph.paragraph_format.keep_with_next = True
         rh = ph.add_run(heading_txt)
         rh.font.name = "Times New Roman"
-        rh.font.size = Pt(10)
+        rh.font.size = Pt(12)
         rh.font.bold = True
         rh.font.color.rgb = RGBColor(20, 45, 90)
 
@@ -448,10 +452,10 @@ def build_academic_report(base_dir: Path, output_docx: Path, page_map: dict | No
             c1.width = Inches(0.57)
             c0.text = label
             c1.text = str(page_map.get(pg_key, "-"))
-            set_cell_margins(c0, top=12, bottom=12, left=20, right=20)
-            set_cell_margins(c1, top=12, bottom=12, left=20, right=20)
-            _style_table_cell(c0, font_size=8.6, align=WD_ALIGN_PARAGRAPH.LEFT)
-            _style_table_cell(c1, font_size=8.6, bold=True, align=WD_ALIGN_PARAGRAPH.RIGHT)
+            set_cell_margins(c0, top=18, bottom=18, left=20, right=20)
+            set_cell_margins(c1, top=18, bottom=18, left=20, right=20)
+            _style_table_cell(c0, font_size=11.0, align=WD_ALIGN_PARAGRAPH.LEFT)
+            _style_table_cell(c1, font_size=11.0, bold=True, align=WD_ALIGN_PARAGRAPH.RIGHT)
 
     add_toc_block("DAFTAR ISI", [
         ("Halaman Judul & Identitas Anggota Kelompok 1", "COVER"),
@@ -563,14 +567,7 @@ def build_academic_report(base_dir: Path, output_docx: Path, page_map: dict | No
 
     tab_lit = doc.add_table(rows=1, cols=4)
     tab_lit.alignment = WD_TABLE_ALIGNMENT.CENTER
-    hl = tab_lit.rows[0].cells
-    hl[0].text, hl[1].text, hl[2].text, hl[3].text = "Studi / Rujukan", "Model & Metode", "Protokol Split Data", "Perbedaan & Temuan Kritis"
-    set_row_cant_split(tab_lit.rows[0], is_header=True)
-    for c in hl:
-        set_cell_background(c, "EDF2F7")
-        set_cell_margins(c)
-        _style_table_cell(c, font_size=9.0, bold=True, align=WD_ALIGN_PARAGRAPH.CENTER)
-        c.paragraphs[0].paragraph_format.keep_with_next = True
+    _style_header_row(tab_lit, ["Studi / Rujukan", "Model & Metode", "Protokol Split Data", "Perbedaan & Temuan Kritis"], font_size=10.5)
 
     lit_rows = [
         ("Mohanty et al. (2016) [1]", "AlexNet, GoogLeNet", "Random Split (80:20)", "Akurasi lab >99%, anjlok ke 31,4% pada citra luar kebun."),
@@ -578,11 +575,13 @@ def build_academic_report(base_dir: Path, output_docx: Path, page_map: dict | No
         ("Proyek TIF701 Kel. 1", "Custom CNN vs EfficientNetV2B2", "StratifiedGroupKFold (64:16:20)", "Isolasi mutlak 18.147 grup daun, nol leakage, verifikasi parity."),
     ]
     for a, b, c_txt, d in lit_rows:
-        r = tab_lit.add_row().cells
+        row_obj = tab_lit.add_row()
+        set_row_cant_split(row_obj)
+        r = row_obj.cells
         r[0].text, r[1].text, r[2].text, r[3].text = a, b, c_txt, d
         for ic, cell in enumerate(r):
             set_cell_margins(cell)
-            _style_table_cell(cell, font_size=8.8, bold=(ic == 0))
+            _style_table_cell(cell, font_size=10.0, bold=(ic == 0))
     set_table_borders(tab_lit)
     add_caption(doc, "Tabel 2. Posisi Metodologis Proyek Kelompok 1 terhadap Studi Literatur Terdahulu", is_table=True)
 
@@ -601,14 +600,7 @@ def build_academic_report(base_dir: Path, output_docx: Path, page_map: dict | No
 
     tab_ds = doc.add_table(rows=1, cols=6)
     tab_ds.alignment = WD_TABLE_ALIGNMENT.CENTER
-    hds = tab_ds.rows[0].cells
-    hds[0].text, hds[1].text, hds[2].text, hds[3].text, hds[4].text, hds[5].text = (
-        "No", "Kelas Patologi Daun Tomat", "Total", "Train (64%)", "Val (16%)", "Test (20%)"
-    )
-    for c in hds:
-        set_cell_background(c, "EDF2F7")
-        set_cell_margins(c, top=40, bottom=40, left=55, right=55)
-        _style_table_cell(c, font_size=8.8, bold=True, align=WD_ALIGN_PARAGRAPH.CENTER)
+    _style_header_row(tab_ds, ["No", "Kelas Patologi Daun Tomat", "Total", "Train (64%)", "Val (16%)", "Test (20%)"], font_size=10.0)
 
     class_meta = [
         ("Tomato___Bacterial_spot", "Bercak Bakteri (Xanthomonas spp.)"),
@@ -628,7 +620,9 @@ def build_academic_report(base_dir: Path, output_docx: Path, page_map: dict | No
         tr_c, va_c, te_c = sc["train"], sc["val"], sc["test"]
         all_c = tr_c + va_c + te_c
         tot_tr += tr_c; tot_va += va_c; tot_te += te_c
-        row = tab_ds.add_row().cells
+        row_obj = tab_ds.add_row()
+        set_row_cant_split(row_obj)
+        row = row_obj.cells
         row[0].text = str(idx)
         row[1].text = disp_name
         row[2].text = f"{all_c:,}".replace(",", ".")
@@ -637,9 +631,11 @@ def build_academic_report(base_dir: Path, output_docx: Path, page_map: dict | No
         row[5].text = f"{te_c:,}".replace(",", ".")
         for ic, c in enumerate(row):
             set_cell_margins(c, top=35, bottom=35, left=55, right=55)
-            _style_table_cell(c, font_size=8.5, align=WD_ALIGN_PARAGRAPH.CENTER if ic != 1 else WD_ALIGN_PARAGRAPH.LEFT)
+            _style_table_cell(c, font_size=9.5, align=WD_ALIGN_PARAGRAPH.CENTER if ic != 1 else WD_ALIGN_PARAGRAPH.LEFT)
 
-    row_sum = tab_ds.add_row().cells
+    row_sum_obj = tab_ds.add_row()
+    set_row_cant_split(row_sum_obj)
+    row_sum = row_sum_obj.cells
     tot_all = tot_tr + tot_va + tot_te
     row_sum[0].text = "-"
     row_sum[1].text = "TOTAL KESELURUHAN"
@@ -650,11 +646,11 @@ def build_academic_report(base_dir: Path, output_docx: Path, page_map: dict | No
     for ic, c in enumerate(row_sum):
         set_cell_background(c, "E8F0FE")
         set_cell_margins(c, top=40, bottom=40, left=55, right=55)
-        _style_table_cell(c, font_size=8.5, bold=True, align=WD_ALIGN_PARAGRAPH.CENTER if ic != 1 else WD_ALIGN_PARAGRAPH.LEFT)
+        _style_table_cell(c, font_size=9.5, bold=True, align=WD_ALIGN_PARAGRAPH.CENTER if ic != 1 else WD_ALIGN_PARAGRAPH.LEFT)
     set_table_borders(tab_ds)
     add_caption(doc, "Tabel 3. Rincian Jumlah Citra Aktual per Kelas dan Partisi Stratified Group Split (Total 36.320 Citra)", is_table=True)
 
-    add_figure("dataset_distribution.png", "Gambar 1. Grafik Distribusi Frekuensi Sampel Citra per Kelas pada Train, Validation, dan Test Split", width_in=4.4)
+    add_figure("dataset_distribution.png", "Gambar 1. Grafik Distribusi Frekuensi Sampel Citra per Kelas pada Train, Validation, dan Test Split", width_in=5.75)
 
     add_h2("3.2 Pra-pemrosesan, Augmentasi Data, dan Penanganan Imbalance Kelas")
     doc.add_paragraph(
@@ -663,7 +659,7 @@ def build_academic_report(base_dir: Path, output_docx: Path, page_map: dict | No
     doc.add_paragraph(
         "Untuk memperkaya variasi orientasi tanpa mengubah integritas data uji, pipeline menyertakan lapisan augmentasi aktif-saat-latihan (RandomFlip horizontal & vertikal, RandomRotation 0,05 mode reflect, RandomZoom 0,05, serta RandomContrast 0,1). Augmentasi ini dinonaktifkan sepenuhnya pada data validasi dan testing. Mengingat adanya ketimpangan jumlah sampel (kelas Virus Mosaik hanya 746 citra dibandingkan TYLCV 10.714 citra), tidak digunakan oversampling sintetis buatan; sebagai gantinya, metrik seleksi model dikunci menggunakan validation Macro-F1 yang memberi bobot adil bagi seluruh kelas minoritas. Gambar 2 memperlihatkan perbandingan visual sebelum dan sesudah pra-pemrosesan serta augmentasi."
     )
-    add_figure("preprocessing_samples.png", "Gambar 2. Contoh Visual Citra Asli, Pasca Pra-pemrosesan Kontrak 260×260, dan Augmentasi Khusus Pelatihan", width_in=4.4)
+    add_figure("preprocessing_samples.png", "Gambar 2. Contoh Visual Citra Asli, Pasca Pra-pemrosesan Kontrak 260×260, dan Augmentasi Khusus Pelatihan", width_in=5.55)
 
     # =========================================================================
     # BAB IV. PERANCANGAN SISTEM DAN ARSITEKTUR MODEL
@@ -687,19 +683,16 @@ def build_academic_report(base_dir: Path, output_docx: Path, page_map: dict | No
     doc.add_paragraph(
         "2. Model B (EfficientNetV2B2 Transfer Learning): Memanfaatkan backbone EfficientNetV2B2 berinisialisasi bobot ImageNet-1k (include_top=False, include_preprocessing=True) yang tersusun atas stage Fused-MBConv pada lapisan bawah serta MBConv + Squeeze-and-Excitation pada lapisan lanjut [2]. Vektor fitur keluaran backbone diagregasi langsung melalui GlobalAveragePooling2D (1.408 fitur), Dropout(0,3), dan lapisan klasifikasi akhir Dense(10, Softmax). Berdasarkan perhitungan graf aktual model rilis Keras v3, arsitektur ini memiliki 8.783.464 parameter total dengan ukuran berkas model 45,15 MB."
     )
-    add_figure("architecture_custom_cnn.png", "Gambar 5. Diagram Arsitektur Model A: Custom CNN From Scratch (111.722 Parameter)", width_in=5.55)
-    add_figure("architecture_efficientnetv2b2.png", "Gambar 6. Diagram Arsitektur Model B: EfficientNetV2B2 Transfer Learning (8.783.464 Parameter)", width_in=5.55)
+    add_figure("architecture_custom_cnn.png", "Gambar 5. Diagram Arsitektur Model A: Custom CNN From Scratch (111.722 Parameter)", width_in=5.85)
+    add_figure("architecture_efficientnetv2b2.png", "Gambar 6. Diagram Arsitektur Model B: EfficientNetV2B2 Transfer Learning (8.783.464 Parameter)", width_in=5.85)
 
     tab_arch = doc.add_table(rows=1, cols=4)
     tab_arch.alignment = WD_TABLE_ALIGNMENT.CENTER
-    ha = tab_arch.rows[0].cells
-    ha[0].text, ha[1].text, ha[2].text, ha[3].text = "Komponen Arsitektur", "Model A (Custom CNN)", "Model B (EfficientNetV2B2)", "Rasionalisasi Pemilihan"
-    set_row_cant_split(tab_arch.rows[0], is_header=True)
-    for c in ha:
-        set_cell_background(c, "EDF2F7")
-        set_cell_margins(c)
-        _style_table_cell(c, font_size=9.0, bold=True, align=WD_ALIGN_PARAGRAPH.CENTER)
-        c.paragraphs[0].paragraph_format.keep_with_next = True
+    _style_header_row(
+        tab_arch,
+        ["Komponen Arsitektur", "Model A (Custom CNN)", "Model B (EfficientNetV2B2)", "Rasionalisasi Pemilihan"],
+        font_size=10.5,
+    )
 
     arch_rows = [
         ("Kontrak Input & Tipe", "260 × 260 × 3 (float32 [0,255])", "260 × 260 × 3 (float32 [0,255])", "Standarisasi resolusi input untuk kedua model."),
@@ -716,7 +709,7 @@ def build_academic_report(base_dir: Path, output_docx: Path, page_map: dict | No
         r[0].text, r[1].text, r[2].text, r[3].text = a, b, c_t, d
         for ic, cell in enumerate(r):
             set_cell_margins(cell)
-            _style_table_cell(cell, font_size=8.6, bold=(ic == 0))
+            _style_table_cell(cell, font_size=10.0, bold=(ic == 0))
     set_table_borders(tab_arch)
     add_caption(doc, "Tabel 4. Perbandingan Konfigurasi Arsitektur Model A dan Model B sesuai Implementasi Aktual", is_table=True)
 
@@ -742,7 +735,7 @@ def build_academic_report(base_dir: Path, output_docx: Path, page_map: dict | No
 
     add_h2("5.2 Reproducibility dan Cara Menjalankan Program Demo")
     doc.add_paragraph(
-        "Seluruh kode sumber modular tersimpan pada paket src/plantcare/, disertai skrip eksekusi Google Colab (notebooks/01_colab_pipeline.ipynb dan src/plantcare/colab_runner.py) serta 7 unit test otomatis (pytest) yang seluruhnya berstatus lulus. Untuk demonstrasi inferensi secara lokal setelah menginstal requirements.txt, pengguna dapat menjalankan menu interaktif utama via terminal CLI melalui perintah `python demo.py` (atau `jalankan_demo.bat` di Windows) untuk memilih pengujian 10 sampel asli, input gambar mandiri, tabel batch, ataupun membuka antarmuka Web App lokal di http://127.0.0.1:8501 (demo_app.py)."
+        "Seluruh kode sumber modular tersimpan pada paket src/plantcare/, disertai skrip eksekusi Google Colab (notebooks/01_colab_pipeline.ipynb dan src/plantcare/colab_runner.py) serta 7 unit test otomatis (pytest) yang seluruhnya berstatus lulus. Untuk demonstrasi inferensi secara lokal setelah menginstal requirements.txt, pengguna dapat menjalankan menu interaktif utama via terminal CLI melalui perintah python demo.py (atau jalankan_demo.bat di Windows) untuk memilih pengujian 10 sampel asli, input gambar mandiri, tabel batch, ataupun membuka antarmuka Web App lokal di http://127.0.0.1:8501 (demo_app.py)."
     )
 
     # =========================================================================
@@ -760,8 +753,8 @@ def build_academic_report(base_dir: Path, output_docx: Path, page_map: dict | No
         ("−5", "sup"),
         ", performa validasi melonjak stabil hingga epoch ke-20 mencapai puncak terbaik val_accuracy 69,43%, val_loss 1,0448, dan val_macro_f1 0,6250 (tanpa tanda overfitting ekstrem). Protokol seleksi (selection.json) mengunci EfficientNetV2B2 sebagai model rilis terpilih sebelum data uji dibuka.",
     ])
-    add_figure("training_curves_custom_cnn.png", "Gambar 7. Kurva Loss, Akurasi, dan Validation Macro-F1 Model A (Custom CNN, Stop Epoch 9)", width_in=4.8)
-    add_figure("training_curves_efficientnetv2b2.png", "Gambar 8. Kurva Loss, Akurasi, dan Validation Macro-F1 Model B (EfficientNetV2B2, 10 Ep Head + 20 Ep FT)", width_in=4.8)
+    add_figure("training_curves_custom_cnn.png", "Gambar 7. Kurva Loss, Akurasi, dan Validation Macro-F1 Model A (Custom CNN, Stop Epoch 9)", width_in=6.05)
+    add_figure("training_curves_efficientnetv2b2.png", "Gambar 8. Kurva Loss, Akurasi, dan Validation Macro-F1 Model B (EfficientNetV2B2, 10 Ep Head + 20 Ep FT)", width_in=6.05)
 
     add_h2("6.2 Perbandingan Performa Komprehensif pada Data Uji Terkunci (7.262 Citra)")
     p_eval = doc.add_paragraph()
@@ -779,12 +772,11 @@ def build_academic_report(base_dir: Path, output_docx: Path, page_map: dict | No
 
     tab_res = doc.add_table(rows=1, cols=4)
     tab_res.alignment = WD_TABLE_ALIGNMENT.CENTER
-    hr = tab_res.rows[0].cells
-    hr[0].text, hr[1].text, hr[2].text, hr[3].text = "Metrik Pengujian Aktual (N = 7.262)", "Model A (Custom CNN)", "Model B (EfficientNetV2B2)", "Evaluasi Perbandingan"
-    for c in hr:
-        set_cell_background(c, "EDF2F7")
-        set_cell_margins(c)
-        _style_table_cell(c, font_size=9.0, bold=True, align=WD_ALIGN_PARAGRAPH.CENTER)
+    _style_header_row(
+        tab_res,
+        ["Metrik Pengujian Aktual (N = 7.262)", "Model A (Custom CNN)", "Model B (EfficientNetV2B2)", "Evaluasi Perbandingan"],
+        font_size=10.5,
+    )
 
     acc_a, acc_b = f"{cnn_m.get('accuracy', 0.3659)*100:.2f}%", f"{b2_m.get('accuracy', 0.6943)*100:.2f}%"
     prec_a, prec_b = f"{cnn_m.get('macro_precision', 0.0881)*100:.2f}%", f"{b2_m.get('macro_precision', 0.7361)*100:.2f}%"
@@ -810,19 +802,21 @@ def build_academic_report(base_dir: Path, output_docx: Path, page_map: dict | No
         ("Status Seleksi Protokol", "Ditolak (Underfitting)", "TERPILIH SEBAGAI RILIS", "Memenuhi kriteria seleksi val_macro_f1"),
     ]
     for mtr, va, vb, ev in res_rows:
-        r = tab_res.add_row().cells
+        r_obj = tab_res.add_row()
+        set_row_cant_split(r_obj)
+        r = r_obj.cells
         r[0].text, r[1].text, r[2].text, r[3].text = mtr, va, vb, ev
         for ic, cell in enumerate(r):
             set_cell_margins(cell, top=35, bottom=35, left=55, right=55)
             _style_table_cell(
-                cell, font_size=8.5,
+                cell, font_size=10.0,
                 bold=(ic == 0 or ("TERPILIH" in vb and ic in [2, 3])),
                 align=WD_ALIGN_PARAGRAPH.CENTER if ic in [1, 2] else WD_ALIGN_PARAGRAPH.LEFT
             )
     set_table_borders(tab_res)
     add_caption(doc, "Tabel 5. Rangkuman Metrik Evaluasi Aktual Model A vs Model B pada 7.262 Citra Uji Independen", is_table=True)
 
-    add_figure("model_comparison.png", "Gambar 9. Perbandingan Visual Akurasi, Macro-F1, dan Weighted-F1 antara Custom CNN dan EfficientNetV2B2", width_in=4.3)
+    add_figure("model_comparison.png", "Gambar 9. Perbandingan Visual Akurasi, Macro-F1, dan Weighted-F1 antara Custom CNN dan EfficientNetV2B2", width_in=5.4)
 
     add_h2("6.3 Kinerja Per-Kelas, Matriks Konfusi, dan Analisis Kesalahan")
     doc.add_paragraph(
@@ -831,16 +825,12 @@ def build_academic_report(base_dir: Path, output_docx: Path, page_map: dict | No
 
     tab_pc = doc.add_table(rows=1, cols=7)
     tab_pc.alignment = WD_TABLE_ALIGNMENT.CENTER
-    hpc = tab_pc.rows[0].cells
-    hpc[0].text, hpc[1].text, hpc[2].text, hpc[3].text, hpc[4].text, hpc[5].text, hpc[6].text = (
-        "Kelas Daun Tomat", "Support", "CNN F1", "B2 Prec", "B2 Rec", "B2 F1", "Analisis Singkat"
+    _style_header_row(
+        tab_pc,
+        ["Kelas Daun Tomat", "Support", "CNN F1", "B2 Prec", "B2 Rec", "B2 F1", "Analisis Singkat"],
+        font_size=9.8,
+        pad=(35, 35, 45, 45),
     )
-    for c in hpc:
-        set_cell_background(c, "EDF2F7")
-        set_cell_margins(c, top=35, bottom=35, left=45, right=45)
-        _style_table_cell(c, font_size=8.3, bold=True, align=WD_ALIGN_PARAGRAPH.CENTER)
-
-    set_row_cant_split(tab_pc.rows[0], is_header=True)
     short_notes = {
         "Bercak bakteri": "Presisi sangat tinggi (99,2%), sebagian bocor ke Target Spot/Healthy.",
         "Hawar awal": "Recall terendah kedua (27,3%); lesi samar mirip Healthy/Target/Late Blight.",
@@ -869,12 +859,12 @@ def build_academic_report(base_dir: Path, output_docx: Path, page_map: dict | No
         tr[6].text = short_notes.get(dn, "-")
         for ic, cell in enumerate(tr):
             set_cell_margins(cell, top=30, bottom=30, left=45, right=45)
-            _style_table_cell(cell, font_size=8.0, bold=(ic == 5), align=WD_ALIGN_PARAGRAPH.CENTER if 1 <= ic <= 5 else WD_ALIGN_PARAGRAPH.LEFT)
+            _style_table_cell(cell, font_size=9.5, bold=(ic == 5), align=WD_ALIGN_PARAGRAPH.CENTER if 1 <= ic <= 5 else WD_ALIGN_PARAGRAPH.LEFT)
     set_table_borders(tab_pc)
     add_caption(doc, "Tabel 6. Rincian Performa Per-Kelas Aktual pada 7.262 Citra Uji Independen", is_table=True)
 
-    add_figure("confusion_matrix_custom_cnn.png", "Gambar 10. Matriks Konfusi Model A (Custom CNN): Kolaps pada 7 Kelas Mayoritas ke TYLCV/Healthy", width_in=4.2)
-    add_figure("confusion_matrix_efficientnetv2b2.png", "Gambar 11. Matriks Konfusi Model B (EfficientNetV2B2): Diagonal Kuat Disertai False-Healthy pada Lesi Dini", width_in=4.2)
+    add_figure("confusion_matrix_custom_cnn.png", "Gambar 10. Matriks Konfusi Model A (Custom CNN): Kolaps pada 7 Kelas Mayoritas ke TYLCV/Healthy", width_in=5.75)
+    add_figure("confusion_matrix_efficientnetv2b2.png", "Gambar 11. Matriks Konfusi Model B (EfficientNetV2B2): Diagonal Kuat Disertai False-Healthy pada Lesi Dini", width_in=5.75)
 
     doc.add_paragraph(
         "Berdasarkan log kesalahan aktual (results/final/metrics.json), 5 kesalahan terbanyak pada Model B berturut-turut adalah: "
@@ -883,7 +873,7 @@ def build_academic_report(base_dir: Path, output_docx: Path, page_map: dict | No
         "(5) Bacterial Spot tertukar ke Target Spot (121 citra), di samping kasus klasik Early Blight yang tertukar ke Late Blight (55 citra). "
         "Sebagaimana ditunjukkan secara visual pada Gambar 12, infeksi awal Target Spot atau Spider Mites kerap hanya berupa bercak kecil di ujung daun atau stippling tipis di atas lamina hijau yang masih luas, sehingga pada resolusi resize 260 × 260 piksel sinyalnya kalah dominan dibandingkan latar daun hijau sehat. Sebaliknya, pada kelas berfitur global mencolok seperti TYLCV (98,18% Recall, F1 96,05%) dan ToMV (93,33% Recall, F1 71,07%), transfer learning mengenali pola infeksi secara sangat presisi."
     )
-    add_figure("prediction_examples.png", "Gambar 12. Contoh Visual Prediksi Aktual Benar dan Salah Model B pada Citra Data Uji Terkunci", width_in=4.5)
+    add_figure("prediction_examples.png", "Gambar 12. Contoh Visual Prediksi Aktual Benar dan Salah Model B pada Citra Data Uji Terkunci", width_in=5.55)
 
     add_h2("6.4 Trade-Off Kompleksitas Komputasi, Latensi, dan Uji Parity Reload")
     doc.add_paragraph(
@@ -942,7 +932,7 @@ def build_academic_report(base_dir: Path, output_docx: Path, page_map: dict | No
         p_ref.paragraph_format.first_line_indent = Inches(-0.4)
         r_ref = p_ref.add_run(ref)
         r_ref.font.name = "Times New Roman"
-        r_ref.font.size = Pt(10.5)
+        r_ref.font.size = Pt(12)
 
     # =========================================================================
     # LAMPIRAN (Di luar 10-15 halaman isi)
@@ -957,12 +947,11 @@ def build_academic_report(base_dir: Path, output_docx: Path, page_map: dict | No
 
     tab_cont = doc.add_table(rows=1, cols=4)
     tab_cont.alignment = WD_TABLE_ALIGNMENT.CENTER
-    hc = tab_cont.rows[0].cells
-    hc[0].text, hc[1].text, hc[2].text, hc[3].text = "Nama Lengkap & NIM", "Peran Utama", "Tanggung Jawab & Bagian Laporan", "Bukti Kontribusi Nyata"
-    for c in hc:
-        set_cell_background(c, "EDF2F7")
-        set_cell_margins(c)
-        _style_table_cell(c, font_size=9.0, bold=True, align=WD_ALIGN_PARAGRAPH.CENTER)
+    _style_header_row(
+        tab_cont,
+        ["Nama Lengkap & NIM", "Peran Utama", "Tanggung Jawab & Bagian Laporan", "Bukti Kontribusi Nyata"],
+        font_size=10.5,
+    )
 
     cont_rows = [
         ("Irsyad\nNIM: 312310512", "Koordinator & Training Model", "Arsitektur Model A & B, split 0-leakage, callback val_macro_f1, training GPU T4, Bab IV & V.", "src/plantcare/models.py, train.py, split.py, selection.json."),
@@ -972,11 +961,13 @@ def build_academic_report(base_dir: Path, output_docx: Path, page_map: dict | No
         ("Seluruh Anggota Kelompok 1", "Integrasi & Validasi", "Review silang angka laporan vs CSV/JSON, uji demo individu, persiapan tanya jawab.", "Kelompok_01_TIF701_Laporan.pdf, Presentasi.pptx, Kode_Program.zip."),
     ]
     for nm, pr, tg, bk in cont_rows:
-        r = tab_cont.add_row().cells
+        r_obj = tab_cont.add_row()
+        set_row_cant_split(r_obj)
+        r = r_obj.cells
         r[0].text, r[1].text, r[2].text, r[3].text = nm, pr, tg, bk
         for ic, cell in enumerate(r):
             set_cell_margins(cell)
-            _style_table_cell(cell, font_size=8.5, bold=(ic == 0))
+            _style_table_cell(cell, font_size=10.0, bold=(ic == 0))
     set_table_borders(tab_cont)
     add_caption(doc, "Tabel 7. Lembar Pembagian Kerja dan Bukti Kontribusi Anggota Kelompok 1", is_table=True)
 
@@ -987,12 +978,11 @@ def build_academic_report(base_dir: Path, output_docx: Path, page_map: dict | No
 
     tab_ai = doc.add_table(rows=1, cols=4)
     tab_ai.alignment = WD_TABLE_ALIGNMENT.CENTER
-    hai = tab_ai.rows[0].cells
-    hai[0].text, hai[1].text, hai[2].text, hai[3].text = "Tahap Proyek", "Bentuk Bantuan AI", "Artefak Terkait", "Verifikasi Manusia"
-    for c in hai:
-        set_cell_background(c, "EDF2F7")
-        set_cell_margins(c)
-        _style_table_cell(c, font_size=8.8, bold=True, align=WD_ALIGN_PARAGRAPH.CENTER)
+    _style_header_row(
+        tab_ai,
+        ["Tahap Proyek", "Bentuk Bantuan AI", "Artefak Terkait", "Verifikasi Manusia"],
+        font_size=10.5,
+    )
 
     ai_rows = [
         ("Desain & Split Data", "Kode modular & audit group clustering", "dataset.py, split.py, split_audit.json", "Unit test pytest & verifikasi 0 overlap."),
@@ -1000,11 +990,13 @@ def build_academic_report(base_dir: Path, output_docx: Path, page_map: dict | No
         ("Demo & Dokumentasi", "Antarmuka CLI/Web & formatter DOCX/PDF/PPTX", "demo.py, demo_app.py, report_generator.py", "Uji prediksi lokal CPU & audit silang PDF."),
     ]
     for a, b, c_t, d in ai_rows:
-        r = tab_ai.add_row().cells
+        r_obj = tab_ai.add_row()
+        set_row_cant_split(r_obj)
+        r = r_obj.cells
         r[0].text, r[1].text, r[2].text, r[3].text = a, b, c_t, d
         for cell in r:
             set_cell_margins(cell)
-            _style_table_cell(cell, font_size=8.4)
+            _style_table_cell(cell, font_size=10.0)
     set_table_borders(tab_ai)
     add_caption(doc, "Tabel 8. Catatan Transparansi Penggunaan Alat Bantu Kecerdasan Buatan", is_table=True)
 
@@ -1015,7 +1007,7 @@ def build_academic_report(base_dir: Path, output_docx: Path, page_map: dict | No
         "• Audit Kebocoran Split: PASS (group_leakage = 0, sha_leakage = 0, pixel_leakage = 0).\n"
         "• Release Model Terlatih: submission/model.keras (47.340.620 bytes / 45,15 MB; SHA256: 270e05ce7e1eb59082d56cf140d357fdd417808c5d692cfd037ae88681d2a484).\n"
         "• Status Reload Parity: PASS (Selisih absolut maksimum logit = 0,0).\n"
-        "• Verifikasi Pengujian Kode & Demo: `python -m pytest -c PlantCare-AI/pyproject.toml` (7/7 PASSED); demo interaktif CLI & Browser via `python demo.py`."
+        "• Verifikasi Pengujian Kode & Demo: python -m pytest -c PlantCare-AI/pyproject.toml (7/7 PASSED); demo interaktif CLI & Browser via python demo.py."
     )
 
     output_docx.parent.mkdir(parents=True, exist_ok=True)

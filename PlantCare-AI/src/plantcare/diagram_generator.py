@@ -10,6 +10,8 @@ clean orthogonal flowchart routing, ISO symbols, and exact verified Keras layer 
 
 import sys
 import csv
+import json
+from collections import defaultdict
 from pathlib import Path
 import numpy as np
 from PIL import Image, ImageOps
@@ -24,6 +26,9 @@ FIG_DIR = BASE_DIR / "results" / "final" / "figures"
 SAMPLES_DIR = BASE_DIR / "demo_samples"
 TEST_PREDS_DIR = BASE_DIR / "results" / "final" / "sample_preds"
 PREDS_CSV = BASE_DIR / "results" / "final" / "efficientnetv2b2_predictions.csv"
+RESULTS_DIR = BASE_DIR / "results" / "final"
+RUNS_DIR = BASE_DIR / "runs"
+DATA_DIR = BASE_DIR / "data"
 
 
 def _configure_academic_rc():
@@ -306,15 +311,15 @@ def generate_architecture_diagram(out_path: Path):
 def generate_preprocessing_samples(out_path: Path):
     _configure_academic_rc()
     sample_files = [
-        ("(a) Daun Sehat\n(Healthy)", SAMPLES_DIR / "daun_sehat.jpg"),
-        ("(b) Hawar Daun Akhir\n(Late Blight)", SAMPLES_DIR / "hawar_akhir.jpg"),
-        ("(c) Bercak Bakteri\n(Bacterial Spot)", SAMPLES_DIR / "bercak_bakteri.jpg"),
+        ("(a) Daun Sehat", SAMPLES_DIR / "daun_sehat.jpg"),
+        ("(b) Hawar Akhir", SAMPLES_DIR / "hawar_akhir.jpg"),
+        ("(c) Bercak Bakteri", SAMPLES_DIR / "bercak_bakteri.jpg"),
     ]
-    fig, axes = plt.subplots(3, 3, figsize=(10.2, 9.0), dpi=250)
+    fig, axes = plt.subplots(3, 3, figsize=(7.6, 5.2), dpi=250)
     col_titles = [
-        "Tahap 1: Citra Mentah\n(JPEG RGB Asli ~256 × 256 px)",
-        "Tahap 2: Kontrak Masukan Standar\n(Resize Bilinear 260 × 260 float32 [0,255])",
-        "Tahap 3: Augmentasi Geometris\n(Aktif Khusus Fase Pelatihan)",
+        "1. Citra Mentah\n(~256×256 px RGB)",
+        "2. Kontrak Standar\n(260×260 float32 [0,255])",
+        "3. Augmentasi Latih\n(Khusus Saat Training)",
     ]
 
     sys.path.insert(0, str(BASE_DIR / "src"))
@@ -324,7 +329,7 @@ def generate_preprocessing_samples(out_path: Path):
     for row_idx, (label, fpath) in enumerate(sample_files):
         img = Image.open(fpath).convert("RGB")
         axes[row_idx, 0].imshow(img)
-        axes[row_idx, 0].set_ylabel(label, fontsize=9.5, fontweight="bold", color="#0F172A")
+        axes[row_idx, 0].set_ylabel(label, fontsize=11.5, fontweight="bold", color="#0F172A", labelpad=8)
 
         img_resized = img.resize((260, 260), Image.Resampling.BILINEAR)
         axes[row_idx, 1].imshow(img_resized)
@@ -333,8 +338,7 @@ def generate_preprocessing_samples(out_path: Path):
         aug_layer = build_augmentation_layer()
         arr = np.expand_dims(np.array(img_resized, dtype=np.float32), axis=0)
         aug_arr = np.clip(aug_layer(arr, training=True).numpy()[0], 0, 255).astype(np.uint8)
-        aug = Image.fromarray(aug_arr)
-        axes[row_idx, 2].imshow(aug)
+        axes[row_idx, 2].imshow(Image.fromarray(aug_arr))
 
         for col_idx in range(3):
             ax = axes[row_idx, col_idx]
@@ -342,12 +346,13 @@ def generate_preprocessing_samples(out_path: Path):
             ax.set_yticks([])
             for sp in ax.spines.values():
                 sp.set_edgecolor("#475569")
-                sp.set_linewidth(0.9)
+                sp.set_linewidth(1.0)
             if row_idx == 0:
-                ax.set_title(col_titles[col_idx], fontsize=9.2, fontweight="bold", pad=8, color="#0F172A")
+                ax.set_title(col_titles[col_idx], fontsize=11.2, fontweight="bold", pad=8, color="#0F172A")
 
-    fig.suptitle("Ilustrasi Pra-pemrosesan dan Augmentasi Pipeline TensorFlow/Keras", fontsize=11.8, fontweight="bold", y=0.98)
-    plt.tight_layout(rect=[0, 0, 1, 0.955])
+    fig.suptitle("Ilustrasi Pra-pemrosesan dan Augmentasi Pipeline TensorFlow/Keras",
+                 fontsize=13.2, fontweight="bold", y=0.985)
+    plt.tight_layout(rect=[0.01, 0, 1, 0.945], h_pad=0.6, w_pad=0.6)
     out_path.parent.mkdir(parents=True, exist_ok=True)
     plt.savefig(out_path, dpi=250, bbox_inches="tight", facecolor="#FFFFFF")
     plt.close()
@@ -362,24 +367,30 @@ def generate_prediction_examples(out_path: Path):
                 preds_map[Path(row["relative_path"]).name] = row
 
     cases = [
-        ("test_tylcv_correct.jpg", "0036c89d-7743-4895-9fcf-b8d2c1fc8455___YLCV_NREC 0313.JPG", "(a) Prediksi Benar — Fitur Klorosis & Menggulung Jelas"),
-        ("test_late_blight_correct.jpg", "06f654df-cf43-4fd6-b30f-78425136bc35___GHLB2 Leaf 86.2.JPG", "(b) Prediksi Benar — Nekrosis Luas Late Blight"),
-        ("test_target_spot_err.jpg", "002213fb-b620-4593-b9ac-6a6cc119b100___Com.G_TgS_FL 8360.JPG", "(c) Kesalahan #1 (False Healthy) — Bercak Sangat Minor"),
-        ("test_early_blight_err.jpg", "011aa278-a39e-40b0-b6e4-2e2f835889f0___RS_Erly.B 8251.JPG", "(d) Kesalahan Inter-Kelas — Kemiripan Early vs Late Blight"),
+        ("test_tylcv_correct.jpg", "0036c89d-7743-4895-9fcf-b8d2c1fc8455___YLCV_NREC 0313.JPG", "(a) Benar — Klorosis Jelas"),
+        ("test_late_blight_correct.jpg", "06f654df-cf43-4fd6-b30f-78425136bc35___GHLB2 Leaf 86.2.JPG", "(b) Benar — Nekrosis Luas"),
+        ("test_target_spot_err.jpg", "002213fb-b620-4593-b9ac-6a6cc119b100___Com.G_TgS_FL 8360.JPG", "(c) Salah #1 — False Healthy"),
+        ("test_early_blight_err.jpg", "011aa278-a39e-40b0-b6e4-2e2f835889f0___RS_Erly.B 8251.JPG", "(d) Salah Inter-Kelas"),
     ]
+    short_id = {
+        "Tomato___Tomato_Yellow_Leaf_Curl_Virus": "TYLCV",
+        "Tomato___Late_blight": "Hawar Akhir",
+        "Tomato___Early_blight": "Hawar Awal",
+        "Tomato___Target_Spot": "Bercak Sasaran",
+        "Tomato___healthy": "Daun Sehat",
+    }
 
-    fig, axes = plt.subplots(2, 2, figsize=(10.5, 8.6), dpi=250)
+    fig, axes = plt.subplots(2, 2, figsize=(7.8, 5.9), dpi=250)
     axes_flat = axes.flatten()
-
-    def short_lbl(lbl):
-        return lbl.replace("Tomato___", "").replace("_", " ")
 
     for idx, (local_fn, orig_fn, note) in enumerate(cases):
         ax = axes_flat[idx]
         img = Image.open(TEST_PREDS_DIR / local_fn).convert("RGB")
         row = preds_map.get(orig_fn, {})
-        true_lbl = short_lbl(row.get("true_label", "Unknown"))
-        pred_lbl = short_lbl(row.get("pred_label", "Unknown"))
+        raw_t = row.get("true_label", "Unknown")
+        raw_p = row.get("pred_label", "Unknown")
+        true_lbl = short_id.get(raw_t, raw_t.replace("Tomato___", "").replace("_", " "))
+        pred_lbl = short_id.get(raw_p, raw_p.replace("Tomato___", "").replace("_", " "))
         conf = float(row.get("confidence", 0.0)) * 100.0
         ok = row.get("is_correct", "0") == "1"
 
@@ -388,62 +399,60 @@ def generate_prediction_examples(out_path: Path):
         ax.set_yticks([])
 
         status_color = "#065F46" if ok else "#991B1B"
-        bg_box = "#F8FAFC"
-        title_txt = f"{note}\nAktual: {true_lbl}\nPrediksi: {pred_lbl} ({conf:.2f}%)"
-        ax.set_title(title_txt, fontsize=8.3, fontweight="bold", color=status_color, pad=6,
-                     bbox=dict(boxstyle="square,pad=0.32", fc=bg_box, ec=status_color, lw=0.9))
+        title_txt = f"{note}\nAktual: {true_lbl}  |  Pred: {pred_lbl} ({conf:.1f}%)"
+        ax.set_title(title_txt, fontsize=9.3, fontweight="bold", color=status_color, pad=7,
+                     bbox=dict(boxstyle="square,pad=0.28", fc="#F8FAFC", ec=status_color, lw=1.0))
 
         for spine in ax.spines.values():
             spine.set_edgecolor(status_color)
-            spine.set_linewidth(1.5)
+            spine.set_linewidth(1.6)
 
-    fig.suptitle("Sampel Prediksi Aktual EfficientNetV2B2 pada Himpunan Data Uji Terkunci (N = 7.262)",
-                 fontsize=11.5, fontweight="bold", y=0.985)
-    plt.tight_layout(rect=[0, 0, 1, 0.955])
+    fig.suptitle("Sampel Prediksi Aktual EfficientNetV2B2 pada Data Uji Terkunci (N = 7.262)",
+                 fontsize=12.4, fontweight="bold", y=0.985)
+    plt.tight_layout(rect=[0, 0, 1, 0.945], h_pad=1.0, w_pad=1.5)
     out_path.parent.mkdir(parents=True, exist_ok=True)
     plt.savefig(out_path, dpi=250, bbox_inches="tight", facecolor="#FFFFFF")
     plt.close()
 
 
 def generate_system_flowchart_part1(out_path: Path):
-    """Part 1 flowchart (large readable A4 width): Data acquisition, grouping, split & preprocessing."""
+    """Part 1 flowchart (1:1 A4 scale, large crisp fonts): Acquisition, grouping, split & preprocessing."""
     _configure_academic_rc()
-    fig, ax = plt.subplots(figsize=(8.6, 3.2), dpi=300)
+    fig, ax = plt.subplots(figsize=(7.2, 2.75), dpi=300)
     ax.set_xlim(0, 1)
     ax.set_ylim(0, 1)
     ax.axis("off")
 
-    ax.text(0.5, 0.935, "Diagram Alur Sistem (Bagian 1): Persiapan Data, Split Anti-Leakage, & Pra-pemrosesan",
-            ha="center", va="center", fontsize=11.5, fontweight="bold", color="#0F172A")
-    ax.text(0.5, 0.87, "Tahap I — Akuisisi Dataset PlantVillage, Pengelompokan Identitas Daun, dan Kontrak Input Seragam",
-            ha="center", va="center", fontsize=8.8, style="italic", color="#475569")
+    ax.text(0.5, 0.94, "Diagram Alur Bagian 1: Persiapan Data, Split Anti-Leakage, & Pra-pemrosesan",
+            ha="center", va="center", fontsize=11.4, fontweight="bold", color="#0F172A")
+    ax.text(0.5, 0.87, "Tahap I — Akuisisi PlantVillage, Klastering Grup Daun, dan Kontrak Input Seragam",
+            ha="center", va="center", fontsize=9.2, style="italic", color="#475569")
 
-    _rect(ax, 0.015, 0.17, 0.97, 0.63, "", fc="#F8FAFC", ec="#94A3B8", lw=0.95, ls="--")
-    ax.text(0.03, 0.76, "TAHAP I: AKUISISI DATA, KLASTERING GRUP DAUN, & PRA-PEMROSESAN",
-            ha="left", va="center", fontsize=8.4, fontweight="bold", color="#1E3A5F")
+    _rect(ax, 0.01, 0.16, 0.98, 0.64, "", fc="#F8FAFC", ec="#94A3B8", lw=0.95, ls="--")
+    ax.text(0.025, 0.755, "TAHAP I: AKUISISI DATA, KLASTERING GRUP, & PRA-PEMROSESAN",
+            ha="left", va="center", fontsize=8.8, fontweight="bold", color="#1E3A5F")
 
-    y1, h1, w1 = 0.355, 0.355, 0.21
-    xs1 = [0.035, 0.275, 0.515, 0.755]
+    y1, h1, w1 = 0.35, 0.365, 0.218
+    xs1 = [0.025, 0.27, 0.515, 0.76]
     steps = [
-        ("Mulai / Akuisisi Data", "PlantVillage Tomato (Color)\nRev. 9e97599 | CC BY-SA 3.0\nN = 36.320 Citra | 10 Kelas", "#FFFFFF", "#0F766E", 1.35, 0.045),
-        ("Klastering Identitas Daun", "Connected Components:\nleaf_id + SHA256 + Pixel Hash\n18.147 Grup Independen", "#FFFFFF", "#1E3A5F", 1.25, 0.0),
-        ("StratifiedGroupKFold", "Train: 23.248 (64,01%)\nVal: 5.810 (16,00%)\nTest: 7.262 (19,99%) | 0 Leakage", "#FFFFFF", "#1E3A5F", 1.25, 0.0),
-        ("Kontrak Pra-pemrosesan", "Resize Bilinear 260×260×3\nfloat32 [0, 255] (Semua Split)\nAugmentasi Khusus Saat Train", "#FFFFFF", "#1E3A5F", 1.25, 0.0),
+        ("Akuisisi Data", "PlantVillage Tomato\nCC BY-SA 3.0\n36.320 Citra | 10 Kelas", "#FFFFFF", "#0F766E", 1.35, 0.045),
+        ("Klastering Daun", "Connected Comp.\nleaf_id + SHA256\n18.147 Grup Daun", "#FFFFFF", "#1E3A5F", 1.25, 0.0),
+        ("StratifiedGroup", "Train: 23.248 (64%)\nVal: 5.810 | Test: 7.262\nAudit Leakage = 0", "#FFFFFF", "#1E3A5F", 1.25, 0.0),
+        ("Pra-pemrosesan", "Resize 260×260×3\nfloat32 [0, 255]\nAugmentasi Train", "#FFFFFF", "#1E3A5F", 1.25, 0.0),
     ]
     for idx, (t, b, fc, ec, lw, r) in enumerate(steps):
-        _rect(ax, xs1[idx], y1, w1, h1, t, b, fc=fc, ec=ec, tc=ec, lw=lw, r=r, fs_t=9.2, fs_b=8.1)
+        _rect(ax, xs1[idx], y1, w1, h1, t, b, fc=fc, ec=ec, tc=ec, lw=lw, r=r, fs_t=9.8, fs_b=8.6)
         if idx < 3:
             _arrow(ax, xs1[idx] + w1, y1 + h1 / 2, xs1[idx + 1], y1 + h1 / 2, lw=1.25)
 
-    # Guard indicator & handoff note
-    _ortho_line(ax, [(0.62, y1), (0.62, 0.24), (0.965, 0.24)], color="#991B1B", lw=1.15, ls="--", arrow_end=True)
-    ax.text(0.49, 0.24, "Himpunan Uji (7.262 Citra) Dikunci Ketat  →  Langsung ke Evaluasi Tahap III (Gambar 4)",
-            ha="center", va="center", fontsize=8.0, fontweight="bold", color="#991B1B",
-            bbox=dict(boxstyle="square,pad=0.22", fc="#FEF2F2", ec="#DC2626", lw=0.8), zorder=6)
+    _ortho_line(ax, [(0.624, y1), (0.624, 0.235), (0.97, 0.235)], color="#991B1B", lw=1.15, ls="--", arrow_end=True)
+    ax.text(0.49, 0.235, "Himpunan Uji (7.262 Citra) Dikunci  →  Langsung ke Evaluasi Tahap III (Gambar 4)",
+            ha="center", va="center", fontsize=8.4, fontweight="bold", color="#991B1B",
+            bbox=dict(boxstyle="square,pad=0.2", fc="#FEF2F2", ec="#DC2626", lw=0.8), zorder=6)
 
-    ax.text(0.5, 0.075,
-            "Keluaran Menuju Tahap II (Gambar 4):  Data Train & Validation Terproses (260×260×3)  +  Himpunan Uji Terkunci",
-            ha="center", va="center", fontsize=8.3, color="#334155")
+    ax.text(0.5, 0.07,
+            "Menuju Tahap II (Gambar 4): Data Train & Val (260×260×3) + Data Uji Terkunci",
+            ha="center", va="center", fontsize=8.8, color="#334155")
 
     plt.tight_layout()
     out_path.parent.mkdir(parents=True, exist_ok=True)
@@ -452,69 +461,64 @@ def generate_system_flowchart_part1(out_path: Path):
 
 
 def generate_system_flowchart_part2(out_path: Path):
-    """Part 2 flowchart (large readable A4 width): GPU training, model selection, locked test & release."""
+    """Part 2 flowchart (1:1 A4 scale, large crisp fonts): GPU training, selection, test & release."""
     _configure_academic_rc()
-    fig, ax = plt.subplots(figsize=(8.6, 4.1), dpi=300)
+    fig, ax = plt.subplots(figsize=(7.2, 3.45), dpi=300)
     ax.set_xlim(0, 1)
     ax.set_ylim(0, 1)
     ax.axis("off")
 
-    ax.text(0.5, 0.945, "Diagram Alur Sistem (Bagian 2): Pelatihan GPU, Seleksi, Evaluasi, & Release",
-            ha="center", va="center", fontsize=11.5, fontweight="bold", color="#0F172A")
-    ax.text(0.5, 0.892, "Tahap II–IV — Eksekusi NVIDIA Tesla T4, Penguncian Kandidat Validation Macro-F1, dan Pengujian Terkunci",
-            ha="center", va="center", fontsize=8.8, style="italic", color="#475569")
+    ax.text(0.5, 0.945, "Diagram Alur Bagian 2: Pelatihan GPU, Seleksi, Evaluasi, & Release",
+            ha="center", va="center", fontsize=11.4, fontweight="bold", color="#0F172A")
+    ax.text(0.5, 0.89, "Tahap II–IV — Pelatihan NVIDIA Tesla T4, Penguncian Validation Macro-F1, & Pengujian Final",
+            ha="center", va="center", fontsize=9.0, style="italic", color="#475569")
 
-    _rect(ax, 0.015, 0.24, 0.425, 0.59, "", fc="#F8FAFC", ec="#94A3B8", lw=0.95, ls="--")
-    ax.text(0.03, 0.795, "TAHAP II: PELATIHAN KOMPARATIF (GPU T4)",
-            ha="left", va="center", fontsize=8.3, fontweight="bold", color="#1E3A5F")
+    _rect(ax, 0.01, 0.24, 0.42, 0.59, "", fc="#F8FAFC", ec="#94A3B8", lw=0.95, ls="--")
+    ax.text(0.025, 0.79, "TAHAP II: PELATIHAN GPU T4",
+            ha="left", va="center", fontsize=8.7, fontweight="bold", color="#1E3A5F")
 
-    _rect(ax, 0.46, 0.24, 0.525, 0.59, "", fc="#F8FAFC", ec="#94A3B8", lw=0.95, ls="--")
-    ax.text(0.475, 0.795, "TAHAP III & IV: SELEKSI, EVALUASI, & RELEASE",
-            ha="left", va="center", fontsize=8.3, fontweight="bold", color="#1E3A5F")
+    _rect(ax, 0.45, 0.24, 0.54, 0.59, "", fc="#F8FAFC", ec="#94A3B8", lw=0.95, ls="--")
+    ax.text(0.465, 0.79, "TAHAP III & IV: SELEKSI, UJI FINAL, & RELEASE",
+            ha="left", va="center", fontsize=8.7, fontweight="bold", color="#1E3A5F")
 
-    # Model B & Model A parallel training boxes
-    _rect(ax, 0.035, 0.535, 0.385, 0.215,
-          "Model B: EfficientNetV2B2 (Transfer Learning)",
-          "Bobot ImageNet-1k (8.783.464 params | 45,15 MB)\nFase 1: Head (10 ep, LR 1e-3) | Fase 2: FT Top-30 (20 ep, 1e-5)",
-          fc="#FFFFFF", ec="#0F766E", tc="#0F766E", lw=1.3, fs_t=9.0, fs_b=8.0)
+    _rect(ax, 0.028, 0.53, 0.385, 0.215,
+          "Model B: EfficientNetV2B2",
+          "ImageNet-1k (8.783.464 params | 45,15 MB)\nF1: Head 10 ep (1e-3) | F2: FT-30 (20 ep, 1e-5)",
+          fc="#FFFFFF", ec="#0F766E", tc="#0F766E", lw=1.3, fs_t=9.6, fs_b=8.4)
 
-    _rect(ax, 0.035, 0.275, 0.385, 0.215,
-          "Model A: Custom CNN (Baseline Scratch)",
-          "3-Blok Conv2D (111.722 params | 1,36 MB | He Init)\nAdam LR 1e-3 | EarlyStopping Berhenti di Epoch 9",
-          fc="#FFFFFF", ec="#9A3412", tc="#9A3412", lw=1.3, fs_t=9.0, fs_b=8.0)
+    _rect(ax, 0.028, 0.275, 0.385, 0.215,
+          "Model A: Custom CNN (Scratch)",
+          "3-Blok Conv2D (111.722 params | 1,36 MB)\nAdam LR 1e-3 | EarlyStopping Stop Epoch 9",
+          fc="#FFFFFF", ec="#9A3412", tc="#9A3412", lw=1.3, fs_t=9.6, fs_b=8.4)
 
-    # Converge into Selection Diamond
-    _diamond(ax, 0.545, 0.51, 0.145, 0.27,
-             "Seleksi Model\nmax(val_macro_f1)\nB2: 0,6250\nCNN: 0,1266",
-             fc="#FFFFFF", ec="#1E3A5F", lw=1.25, fs=7.8)
+    _diamond(ax, 0.542, 0.51, 0.168, 0.34,
+             "Seleksi\nMacro-F1\nB2: 0,625\nCNN: 0,127",
+             fc="#FFFFFF", ec="#1E3A5F", lw=1.25, fs=8.0)
 
-    _ortho_line(ax, [(0.42, 0.6425), (0.445, 0.6425), (0.445, 0.51), (0.4725, 0.51)], lw=1.2, arrow_end=True)
-    _ortho_line(ax, [(0.42, 0.3825), (0.445, 0.3825), (0.445, 0.51)], lw=1.2, arrow_end=False)
+    _ortho_line(ax, [(0.413, 0.6375), (0.436, 0.6375), (0.436, 0.51), (0.458, 0.51)], lw=1.2, arrow_end=True)
+    _ortho_line(ax, [(0.413, 0.3825), (0.436, 0.3825), (0.436, 0.51)], lw=1.2, arrow_end=False)
 
-    # Locked Test Evaluation
-    _rect(ax, 0.645, 0.375, 0.15, 0.27,
-          "Uji Test Terkunci",
-          "N = 7.262 Unseen\nB2: 69,43% | F1 62,58%\nCNN: 36,59% | 12,69%",
-          fc="#FFFFFF", ec="#1E3A5F", tc="#1E3A5F", lw=1.25, fs_t=8.6, fs_b=7.7)
-    _arrow(ax, 0.6175, 0.51, 0.645, 0.51, lw=1.25)
+    _rect(ax, 0.65, 0.365, 0.155, 0.29,
+          "Uji Terkunci",
+          "7.262 Unseen\nB2: 69,4% | F1 62,6%\nCNN: 36,6% | 12,7%",
+          fc="#FFFFFF", ec="#1E3A5F", tc="#1E3A5F", lw=1.25, fs_t=9.2, fs_b=8.2)
+    _arrow(ax, 0.626, 0.51, 0.65, 0.51, lw=1.25)
 
-    # Release Capsule
-    _rect(ax, 0.82, 0.375, 0.155, 0.27,
-          "Selesai / Release",
-          "model.keras (45,15 MB)\nParity Diff = 0,0\nDemo CLI & Web App",
-          fc="#FFFFFF", ec="#0F766E", tc="#0F766E", lw=1.35, r=0.045, fs_t=8.6, fs_b=7.6)
-    _arrow(ax, 0.795, 0.51, 0.82, 0.51, lw=1.25)
+    _rect(ax, 0.828, 0.365, 0.15, 0.29,
+          "Release",
+          "model.keras\n45,15 MB\nParity = 0,0\nDemo CLI/Web",
+          fc="#FFFFFF", ec="#0F766E", tc="#0F766E", lw=1.35, r=0.045, fs_t=9.2, fs_b=8.2)
+    _arrow(ax, 0.803, 0.51, 0.828, 0.51, lw=1.25)
 
-    # Guard input from Stage I directly into Locked Test Evaluation (bottom route)
-    _ortho_line(ax, [(0.23, 0.155), (0.72, 0.155), (0.72, 0.375)],
+    _ortho_line(ax, [(0.22, 0.155), (0.725, 0.155), (0.725, 0.365)],
                 color="#991B1B", lw=1.2, ls="--", arrow_end=True)
-    ax.text(0.45, 0.155, "Himpunan Uji Terkunci dari Tahap I (7.262 Citra) — Masuk Hanya Sekali Saat Pengujian Final",
-            ha="center", va="center", fontsize=8.0, fontweight="bold", color="#991B1B",
+    ax.text(0.45, 0.155, "Data Uji Terkunci Tahap I (7.262 Citra) — Masuk Sekali Saat Pengujian Final",
+            ha="center", va="center", fontsize=8.5, fontweight="bold", color="#991B1B",
             bbox=dict(boxstyle="square,pad=0.22", fc="#FEF2F2", ec="#DC2626", lw=0.8), zorder=6)
 
     ax.text(0.5, 0.055,
-            "Keterangan Simbol:   Kapsul = Release Akhir   |   Persegi Panjang = Proses Training & Uji   |   Belah Ketupat = Keputusan Seleksi",
-            ha="center", va="center", fontsize=8.1, color="#334155")
+            "Simbol:  Kapsul = Release Akhir   |   Persegi Panjang = Tahap Proses   |   Belah Ketupat = Keputusan Seleksi",
+            ha="center", va="center", fontsize=8.5, color="#334155")
 
     plt.tight_layout()
     out_path.parent.mkdir(parents=True, exist_ok=True)
@@ -523,54 +527,54 @@ def generate_system_flowchart_part2(out_path: Path):
 
 
 def _draw_arch_stack(ax, x, w, shp_x, ys, h, blocks):
-    """Shared vertical layer-stack renderer for single-model architecture diagrams."""
+    """Shared vertical layer-stack renderer with crisp ~9.5-10.5 pt labels."""
     ax.text(shp_x, max(ys) + h + 0.032, "Output Shape", ha="center", va="center",
-            fontsize=8.6, fontweight="bold", style="italic", color="#475569")
+            fontsize=9.4, fontweight="bold", style="italic", color="#475569")
     for idx, (t, b, fc, ec, ls, shp) in enumerate(blocks):
         yb = ys[idx]
-        _rect(ax, x, yb, w, h, t, b, fc=fc, ec=ec, tc=ec, lw=1.2, ls=ls, fs_t=9.4, fs_b=8.3)
+        _rect(ax, x, yb, w, h, t, b, fc=fc, ec=ec, tc=ec, lw=1.2, ls=ls, fs_t=10.1, fs_b=8.8)
         ax.text(shp_x, yb + h / 2, shp, ha="center", va="center",
-                fontsize=8.7, fontweight="bold", color="#1E293B")
+                fontsize=9.4, fontweight="bold", color="#1E293B")
         if idx < len(blocks) - 1:
             _arrow(ax, x + w / 2, yb, x + w / 2, ys[idx + 1] + h, color="#334155", lw=1.2)
 
 
 def _draw_arch_legend(ax):
     """Shared bottom legend strip for single-model architecture diagrams."""
-    _rect(ax, 0.03, 0.015, 0.94, 0.068, "", fc="#FFFFFF", ec="#CBD5E1", lw=0.9)
-    _rect(ax, 0.05, 0.031, 0.032, 0.036, "", fc="#FFF7ED", ec="#0F766E", lw=1.2, ls="-")
-    ax.text(0.092, 0.049, "Garis Penuh = Trainable (Bobot Diperbarui)", ha="left", va="center", fontsize=8.2, color="#1E293B")
-    _rect(ax, 0.41, 0.031, 0.032, 0.036, "", fc="#F1F5F9", ec="#64748B", lw=1.2, ls="--")
-    ax.text(0.452, 0.049, "Garis Putus = Frozen (Bobot Dikunci)", ha="left", va="center", fontsize=8.2, color="#1E293B")
-    _rect(ax, 0.72, 0.031, 0.032, 0.036, "", fc="#FFFFFF", ec="#475569", lw=1.2, ls=":")
-    ax.text(0.762, 0.049, "Garis Titik = Khusus Saat Train", ha="left", va="center", fontsize=8.2, color="#1E293B")
+    _rect(ax, 0.02, 0.015, 0.96, 0.068, "", fc="#FFFFFF", ec="#CBD5E1", lw=0.9)
+    _rect(ax, 0.04, 0.031, 0.032, 0.036, "", fc="#FFF7ED", ec="#0F766E", lw=1.2, ls="-")
+    ax.text(0.082, 0.049, "Penuh = Trainable (Dilatih)", ha="left", va="center", fontsize=8.8, color="#1E293B")
+    _rect(ax, 0.37, 0.031, 0.032, 0.036, "", fc="#F1F5F9", ec="#64748B", lw=1.2, ls="--")
+    ax.text(0.412, 0.049, "Putus = Frozen (Dikunci)", ha="left", va="center", fontsize=8.8, color="#1E293B")
+    _rect(ax, 0.68, 0.031, 0.032, 0.036, "", fc="#FFFFFF", ec="#475569", lw=1.2, ls=":")
+    ax.text(0.722, 0.049, "Titik = Aktif Saat Train", ha="left", va="center", fontsize=8.8, color="#1E293B")
 
 
 def generate_architecture_custom_cnn(out_path: Path):
     """Dedicated large-scale A4 diagram for Model A (Custom CNN from Scratch)."""
     _configure_academic_rc()
-    fig, ax = plt.subplots(figsize=(8.2, 5.2), dpi=300)
+    fig, ax = plt.subplots(figsize=(7.2, 4.45), dpi=300)
     ax.set_xlim(0, 1)
     ax.set_ylim(0, 1)
     ax.axis("off")
 
-    ax.text(0.5, 0.962, "Arsitektur Model A: Custom CNN From Scratch (Baseline)",
-            ha="center", va="center", fontsize=12.2, fontweight="bold", color="#7C2D12")
-    ax.text(0.5, 0.922, "111.722 Parameter Total (111.274 Trainable)  |  Ukuran Bobot: 1,36 MB  |  Inisialisasi He Normal",
-            ha="center", va="center", fontsize=9.0, style="italic", color="#475569")
+    ax.text(0.5, 0.96, "Arsitektur Model A: Custom CNN From Scratch (Baseline)",
+            ha="center", va="center", fontsize=12.4, fontweight="bold", color="#7C2D12")
+    ax.text(0.5, 0.916, "111.722 Parameter Total (111.274 Trainable)  |  1,36 MB  |  He Normal",
+            ha="center", va="center", fontsize=9.6, style="italic", color="#475569")
 
-    _rect(ax, 0.03, 0.10, 0.94, 0.79, "", fc="#FAFAFA", ec="#9A3412", lw=1.25)
+    _rect(ax, 0.02, 0.098, 0.96, 0.79, "", fc="#FAFAFA", ec="#9A3412", lw=1.25)
     blocks_a = [
-        ("Input & Training Augmentation", "Input RGB float32 [0, 255] + RandomFlip / Rot / Zoom / Contrast", "#FFFFFF", "#475569", ":", "(260 × 260 × 3)"),
+        ("Input & Training Augmentation", "RGB float32 [0, 255] + RandomFlip / Rot / Zoom / Contrast", "#FFFFFF", "#475569", ":", "(260 × 260 × 3)"),
         ("Normalisasi Internal", "Rescaling(1.0 / 255.0)  →  rentang nilai [0,0, 1,0]", "#FFFFFF", "#1E3A5F", "-", "(260 × 260 × 3)"),
-        ("Blok Konvolusi 1   [992 params]", "Conv2D(32, 3×3, same, no-bias) + BatchNorm + ReLU + MaxPool(2×2)", "#FFF7ED", "#9A3412", "-", "(130 × 130 × 32)"),
-        ("Blok Konvolusi 2   [18.688 params]", "Conv2D(64, 3×3, same, no-bias) + BatchNorm + ReLU + MaxPool(2×2)", "#FFF7ED", "#9A3412", "-", "(65 × 65 × 64)"),
-        ("Blok Konvolusi 3   [74.240 params]", "Conv2D(128, 3×3, same, no-bias) + BatchNorm + ReLU + MaxPool(2×2)", "#FFF7ED", "#9A3412", "-", "(32 × 32 × 128)"),
-        ("Agregasi Fitur & Dense   [16.512 params]", "GlobalAveragePooling2D  →  Dense(128, ReLU)  →  Dropout(0,3)", "#F1F5F9", "#1E3A5F", "-", "(128)"),
-        ("Output Layer   [1.290 params]", "Dense(10, Softmax, float32)  |  Adam LR = 1e-3  |  Sparse Cat. CE", "#FEF2F2", "#991B1B", "-", "(10 Kelas)"),
+        ("Blok Konvolusi 1  [992 params]", "Conv2D(32, 3×3, same) + BatchNorm + ReLU + MaxPool(2×2)", "#FFF7ED", "#9A3412", "-", "(130 × 130 × 32)"),
+        ("Blok Konvolusi 2  [18.688 params]", "Conv2D(64, 3×3, same) + BatchNorm + ReLU + MaxPool(2×2)", "#FFF7ED", "#9A3412", "-", "(65 × 65 × 64)"),
+        ("Blok Konvolusi 3  [74.240 params]", "Conv2D(128, 3×3, same) + BatchNorm + ReLU + MaxPool(2×2)", "#FFF7ED", "#9A3412", "-", "(32 × 32 × 128)"),
+        ("Agregasi & Dense  [16.512 params]", "GlobalAveragePooling2D → Dense(128, ReLU) → Dropout(0,3)", "#F1F5F9", "#1E3A5F", "-", "(128)"),
+        ("Output Layer  [1.290 params]", "Dense(10, Softmax, float32) | Adam LR=1e-3 | Sparse Cat. CE", "#FEF2F2", "#991B1B", "-", "(10 Kelas)"),
     ]
-    ys = [0.765 - i * 0.105 for i in range(7)]
-    _draw_arch_stack(ax, x=0.055, w=0.66, shp_x=0.84, ys=ys, h=0.072, blocks=blocks_a)
+    ys = [0.735 - i * 0.101 for i in range(7)]
+    _draw_arch_stack(ax, x=0.04, w=0.69, shp_x=0.855, ys=ys, h=0.072, blocks=blocks_a)
     _draw_arch_legend(ax)
 
     plt.tight_layout()
@@ -582,34 +586,240 @@ def generate_architecture_custom_cnn(out_path: Path):
 def generate_architecture_efficientnetv2b2(out_path: Path):
     """Dedicated large-scale A4 diagram for Model B (EfficientNetV2B2 Transfer Learning)."""
     _configure_academic_rc()
-    fig, ax = plt.subplots(figsize=(8.2, 5.4), dpi=300)
+    fig, ax = plt.subplots(figsize=(7.2, 4.75), dpi=300)
     ax.set_xlim(0, 1)
     ax.set_ylim(0, 1)
     ax.axis("off")
 
-    ax.text(0.5, 0.962, "Arsitektur Model B: EfficientNetV2B2 Transfer Learning (Model Terpilih)",
-            ha="center", va="center", fontsize=12.0, fontweight="bold", color="#065F46")
-    ax.text(0.5, 0.922, "8.783.464 Parameter Total  |  Ukuran Bobot: 45,15 MB  |  Pretrained ImageNet-1k + Fine-Tuning Top-30",
-            ha="center", va="center", fontsize=9.0, style="italic", color="#475569")
+    ax.text(0.5, 0.96, "Arsitektur Model B: EfficientNetV2B2 Transfer Learning (Model Terpilih)",
+            ha="center", va="center", fontsize=12.2, fontweight="bold", color="#065F46")
+    ax.text(0.5, 0.918, "8.783.464 Parameter Total  |  45,15 MB  |  ImageNet-1k + Fine-Tuning Top-30",
+            ha="center", va="center", fontsize=9.6, style="italic", color="#475569")
 
-    _rect(ax, 0.03, 0.10, 0.94, 0.79, "", fc="#FAFAFA", ec="#0F766E", lw=1.25)
+    _rect(ax, 0.02, 0.098, 0.96, 0.792, "", fc="#FAFAFA", ec="#0F766E", lw=1.25)
 
-    # Backbone wrapper around blocks 1..3 (placed strictly left of central arrow x=0.385)
-    _rect(ax, 0.045, 0.365, 0.68, 0.372, "", fc="#FFFFFF", ec="#0F766E", lw=1.05, ls="-.")
-    ax.text(0.06, 0.712, "Backbone EfficientNetV2B2\n(349 Layer | 8.769.374 Params)",
-            ha="left", va="center", fontsize=8.0, fontweight="bold", style="italic", color="#0F766E", linespacing=1.18, zorder=5)
+    _rect(ax, 0.032, 0.340, 0.708, 0.355, "", fc="#FFFFFF", ec="#0F766E", lw=1.05, ls="-.")
+    ax.text(0.042, 0.665, "Backbone V2B2\n(349 Layer | 8,77M)",
+            ha="left", va="center", fontsize=8.0, fontweight="bold", style="italic", color="#0F766E", linespacing=1.15, zorder=5)
 
     blocks_b = [
-        ("Input & Training Augmentation", "Input RGB float32 [0, 255] + RandomFlip / Rot / Zoom / Contrast", "#FFFFFF", "#475569", ":", "(260 × 260 × 3)"),
-        ("Pre-processing & Stage Awal (Frozen)", "include_preprocessing=True + Blok Fused-MBConv (ImageNet-1k Frozen)", "#F1F5F9", "#64748B", "--", "(260×260×3 → mid)"),
-        ("Backbone Tengah (Frozen)", "Blok MBConv + Squeeze-and-Excitation (319 lapisan bawah tetap beku)", "#F1F5F9", "#64748B", "--", "(17 × 17 × N)"),
-        ("Top-30 Layers Backbone   [Fine-Tuning]", "Fase 1: Frozen (10 ep)  |  Fase 2: Top 30 Layer Unfrozen (BN Frozen)", "#ECFDF5", "#0F766E", "-", "(9 × 9 × 1408)"),
-        ("Feature Aggregation & Regularisasi", "GlobalAveragePooling2D (1.408 fitur)  →  Dropout(0,3)", "#F1F5F9", "#1E3A5F", "-", "(1408)"),
-        ("Output Layer   [14.090 params]", "Dense(10, Softmax, float32)  |  Fase 1 LR=1e-3  →  Fase 2 LR=1e-5", "#ECFDF5", "#065F46", "-", "(10 Kelas)"),
+        ("Input & Training Augmentation", "RGB float32 [0, 255] + RandomFlip / Rot / Zoom / Contrast", "#FFFFFF", "#475569", ":", "(260 × 260 × 3)"),
+        ("Pre-processing & Stage Awal (Frozen)", "include_preprocessing=True + Fused-MBConv (Frozen)", "#F1F5F9", "#64748B", "--", "(260×260×3 → mid)"),
+        ("Backbone Tengah (Frozen)", "Blok MBConv + Squeeze-Excite (319 layer bawah dikunci)", "#F1F5F9", "#64748B", "--", "(17 × 17 × N)"),
+        ("Top-30 Layers Backbone  [Fine-Tuning]", "F1: Frozen (10 ep) | F2: Top 30 Layer Unfrozen (BN Frozen)", "#ECFDF5", "#0F766E", "-", "(9 × 9 × 1408)"),
+        ("Feature Aggregation & Dropout", "GlobalAveragePooling2D (1.408 dim)  →  Dropout(0,3)", "#F1F5F9", "#1E3A5F", "-", "(1408)"),
+        ("Output Layer  [14.090 params]", "Dense(10, Softmax, float32) | F1 LR=1e-3 → F2 LR=1e-5", "#ECFDF5", "#065F46", "-", "(10 Kelas)"),
     ]
-    yb_coords = [0.770, 0.605, 0.492, 0.378, 0.245, 0.125]
-    _draw_arch_stack(ax, x=0.06, w=0.65, shp_x=0.84, ys=yb_coords, h=0.077, blocks=blocks_b)
+    yb_coords = [0.736, 0.562, 0.456, 0.350, 0.228, 0.118]
+    _draw_arch_stack(ax, x=0.045, w=0.68, shp_x=0.855, ys=yb_coords, h=0.075, blocks=blocks_b)
     _draw_arch_legend(ax)
+
+    plt.tight_layout()
+    out_path.parent.mkdir(parents=True, exist_ok=True)
+    plt.savefig(out_path, dpi=300, bbox_inches="tight", facecolor="#FFFFFF")
+    plt.close()
+
+
+def _load_short_class_names():
+    return [
+        "Bercak Bakteri", "Hawar Awal", "Hawar Akhir", "Kapang Daun",
+        "Bercak Septoria", "Tungau Laba-laba", "Bercak Sasaran",
+        "TYLCV (Kuning)", "Virus Mosaik", "Daun Sehat",
+    ]
+
+
+def generate_dataset_distribution(out_path: Path):
+    """Plot stacked Train/Val/Test counts directly from verified CSV manifests at A4 scale."""
+    _configure_academic_rc()
+    from collections import Counter
+
+    order_keys = [
+        "Tomato___Bacterial_spot", "Tomato___Early_blight", "Tomato___Late_blight",
+        "Tomato___Leaf_Mold", "Tomato___Septoria_leaf_spot",
+        "Tomato___Spider_mites Two-spotted_spider_mite", "Tomato___Target_Spot",
+        "Tomato___Tomato_Yellow_Leaf_Curl_Virus", "Tomato___Tomato_mosaic_virus",
+        "Tomato___healthy",
+    ]
+    short_names = _load_short_class_names()
+    counts = {sp: Counter() for sp in ("train", "val", "test")}
+    for sp in ("train", "val", "test"):
+        mf = BASE_DIR / "data" / "manifests" / f"{sp}.csv"
+        with open(mf, encoding="utf-8") as f:
+            for row in csv.DictReader(f):
+                counts[sp][row["label_name"]] += 1
+
+    tr = np.array([counts["train"][k] for k in order_keys])
+    va = np.array([counts["val"][k] for k in order_keys])
+    te = np.array([counts["test"][k] for k in order_keys])
+    x = np.arange(len(order_keys))
+
+    fig, ax = plt.subplots(figsize=(7.2, 3.65), dpi=300)
+    ax.bar(x, tr, width=0.62, label="Train (64,0%)", color="#1E3A5F", zorder=3)
+    ax.bar(x, va, width=0.62, bottom=tr, label="Validation (16,0%)", color="#0F766E", zorder=3)
+    ax.bar(x, te, width=0.62, bottom=tr + va, label="Test Terkunci (20,0%)", color="#D97706", zorder=3)
+
+    totals = tr + va + te
+    for xi, tot in zip(x, totals):
+        ax.text(xi, tot + 180, f"{tot:,}".replace(",", "."), ha="center", va="bottom",
+                fontsize=8.5, fontweight="bold", color="#0F172A")
+
+    ax.set_title("Distribusi Citra Daun Tomat per Kelas dan Split (N = 36.320)",
+                 fontsize=11.6, fontweight="bold", pad=8)
+    ax.set_ylabel("Jumlah Citra", fontsize=10.4, fontweight="bold")
+    ax.set_xticks(x)
+    ax.set_xticklabels(short_names, rotation=26, ha="right", fontsize=9.6, fontweight="bold")
+    ax.tick_params(axis="y", labelsize=9.5)
+    ax.set_ylim(0, max(totals) * 1.15)
+    ax.grid(axis="y", linestyle="--", alpha=0.45, zorder=0)
+    ax.spines["top"].set_visible(False)
+    ax.spines["right"].set_visible(False)
+    ax.legend(loc="upper left", fontsize=9.5, frameon=True, facecolor="#FFFFFF", edgecolor="#CBD5E1")
+
+    plt.tight_layout()
+    out_path.parent.mkdir(parents=True, exist_ok=True)
+    plt.savefig(out_path, dpi=300, bbox_inches="tight", facecolor="#FFFFFF")
+    plt.close()
+
+
+def generate_training_curves_cnn(out_path: Path):
+    """Plot Custom CNN training curves at 1:1 A4 width with large legible text."""
+    _configure_academic_rc()
+    rows = list(csv.DictReader(open(BASE_DIR / "runs" / "custom_cnn" / "history.csv", encoding="utf-8")))
+    ep = [int(r["epoch"]) + 1 for r in rows]
+
+    fig, (ax1, ax2) = plt.subplots(1, 2, figsize=(8.0, 2.95), dpi=300)
+    ax1.plot(ep, [float(r["loss"]) for r in rows], label="Train Loss", color="#2563EB", lw=1.8, marker="o", ms=3.5)
+    ax1.plot(ep, [float(r["val_loss"]) for r in rows], label="Val Loss", color="#DC2626", lw=1.8, marker="s", ms=3.5)
+    ax1.set_title("Custom CNN — Kurva Loss", fontsize=11.5, fontweight="bold", pad=6)
+    ax1.set_xlabel("Epoch", fontsize=10.2)
+    ax1.set_ylabel("Loss", fontsize=10.2)
+    ax1.tick_params(labelsize=9.4)
+    ax1.grid(True, linestyle="--", alpha=0.4)
+    ax1.legend(fontsize=9.0, loc="upper right")
+
+    ax2.plot(ep, [float(r["accuracy"]) for r in rows], label="Train Acc", color="#2563EB", lw=1.8)
+    ax2.plot(ep, [float(r["val_accuracy"]) for r in rows], label="Val Acc", color="#DC2626", lw=1.8)
+    ax2.plot(ep, [float(r["val_macro_f1"]) for r in rows], label="Val Macro-F1", color="#D97706", lw=1.8, ls="--")
+    ax2.set_title("Custom CNN — Akurasi & Macro-F1", fontsize=11.5, fontweight="bold", pad=6)
+    ax2.set_xlabel("Epoch", fontsize=10.2)
+    ax2.set_ylabel("Skor (0–1)", fontsize=10.2)
+    ax2.set_ylim(0, 1.0)
+    ax2.tick_params(labelsize=9.4)
+    ax2.grid(True, linestyle="--", alpha=0.4)
+    ax2.legend(fontsize=8.8, loc="center right")
+
+    plt.tight_layout(w_pad=1.6)
+    out_path.parent.mkdir(parents=True, exist_ok=True)
+    plt.savefig(out_path, dpi=300, bbox_inches="tight", facecolor="#FFFFFF")
+    plt.close()
+
+
+def generate_training_curves_b2(out_path: Path):
+    """Plot EfficientNetV2B2 two-phase curves at 1:1 A4 width with large legible text."""
+    _configure_academic_rc()
+    r_h = list(csv.DictReader(open(BASE_DIR / "runs" / "efficientnetv2b2" / "history_head.csv", encoding="utf-8")))
+    r_f = list(csv.DictReader(open(BASE_DIR / "runs" / "efficientnetv2b2" / "history_finetune.csv", encoding="utf-8")))
+    ep = list(range(1, len(r_h) + len(r_f) + 1))
+    comb = r_h + r_f
+    split_x = len(r_h)
+
+    fig, (ax1, ax2) = plt.subplots(1, 2, figsize=(8.0, 2.95), dpi=300)
+    ax1.plot(ep, [float(r["loss"]) for r in comb], label="Train Loss", color="#059669", lw=1.8)
+    ax1.plot(ep, [float(r["val_loss"]) for r in comb], label="Val Loss", color="#DC2626", lw=1.8)
+    ax1.axvline(x=split_x, color="#475569", ls=":", lw=1.4, label="Mulai Fine-Tune")
+    ax1.set_title("EfficientNetV2B2 — Kurva Loss", fontsize=11.5, fontweight="bold", pad=6)
+    ax1.set_xlabel("Epoch Total (10 Head + 20 FT)", fontsize=10.0)
+    ax1.set_ylabel("Loss", fontsize=10.2)
+    ax1.tick_params(labelsize=9.4)
+    ax1.grid(True, linestyle="--", alpha=0.4)
+    ax1.legend(fontsize=8.8, loc="upper right")
+
+    ax2.plot(ep, [float(r["accuracy"]) for r in comb], label="Train Acc", color="#059669", lw=1.8)
+    ax2.plot(ep, [float(r["val_accuracy"]) for r in comb], label="Val Acc", color="#DC2626", lw=1.8)
+    ax2.plot(ep, [float(r["val_macro_f1"]) for r in comb], label="Val Macro-F1", color="#D97706", lw=1.8, ls="--")
+    ax2.axvline(x=split_x, color="#475569", ls=":", lw=1.4, label="Mulai Fine-Tune")
+    ax2.set_title("EfficientNetV2B2 — Akurasi & Macro-F1", fontsize=11.5, fontweight="bold", pad=6)
+    ax2.set_xlabel("Epoch Total (10 Head + 20 FT)", fontsize=10.0)
+    ax2.set_ylabel("Skor (0–1)", fontsize=10.2)
+    ax2.set_ylim(0.05, 1.0)
+    ax2.tick_params(labelsize=9.4)
+    ax2.grid(True, linestyle="--", alpha=0.4)
+    ax2.legend(fontsize=8.6, loc="lower right")
+
+    plt.tight_layout(w_pad=1.6)
+    out_path.parent.mkdir(parents=True, exist_ok=True)
+    plt.savefig(out_path, dpi=300, bbox_inches="tight", facecolor="#FFFFFF")
+    plt.close()
+
+
+def generate_model_comparison(out_path: Path):
+    """Plot Model A vs Model B test comparison bar chart with clean non-overlapping legend."""
+    _configure_academic_rc()
+    import json
+    m = json.loads((BASE_DIR / "results" / "final" / "metrics.json").read_text(encoding="utf-8"))
+    ma, mb = m["custom_cnn"], m["efficientnetv2b2"]
+
+    labels = ["Test Accuracy (%)", "Macro-F1 (%)", "Weighted-F1 (%)"]
+    va = [ma["accuracy"] * 100, ma["macro_f1"] * 100, ma["weighted_f1"] * 100]
+    vb = [mb["accuracy"] * 100, mb["macro_f1"] * 100, mb["weighted_f1"] * 100]
+
+    x = np.arange(len(labels))
+    w = 0.34
+    fig, ax = plt.subplots(figsize=(6.8, 3.35), dpi=300)
+    b1 = ax.bar(x - w / 2, va, w, label="Model A: Custom CNN", color="#4B83DB", zorder=3)
+    b2 = ax.bar(x + w / 2, vb, w, label="Model B: EfficientNetV2B2", color="#10996D", zorder=3)
+
+    for rect in b1:
+        ax.text(rect.get_x() + rect.get_width() / 2, rect.get_height() + 2.0,
+                f"{rect.get_height():.1f}%", ha="center", va="bottom", fontsize=10.5, fontweight="bold", color="#1E3A5F")
+    for rect in b2:
+        ax.text(rect.get_x() + rect.get_width() / 2, rect.get_height() + 2.0,
+                f"{rect.get_height():.1f}%", ha="center", va="bottom", fontsize=10.5, fontweight="bold", color="#065F46")
+
+    ax.set_title("Perbandingan Kinerja Uji Terkunci (N = 7.262 Citra)", fontsize=12.0, fontweight="bold", pad=8)
+    ax.set_ylabel("Persentase (%)", fontsize=10.5, fontweight="bold")
+    ax.set_xticks(x)
+    ax.set_xticklabels(labels, fontsize=10.5, fontweight="bold")
+    ax.tick_params(axis="y", labelsize=9.8)
+    ax.set_ylim(0, 108)
+    ax.grid(axis="y", linestyle="--", alpha=0.45, zorder=0)
+    ax.spines["top"].set_visible(False)
+    ax.spines["right"].set_visible(False)
+    ax.legend(loc="upper left", fontsize=9.8, frameon=True, facecolor="#FFFFFF", edgecolor="#CBD5E1")
+
+    plt.tight_layout()
+    out_path.parent.mkdir(parents=True, exist_ok=True)
+    plt.savefig(out_path, dpi=300, bbox_inches="tight", facecolor="#FFFFFF")
+    plt.close()
+
+
+def generate_confusion_matrix_plot(model_key: str, title: str, cmap: str, out_path: Path):
+    """Plot 10x10 normalized confusion matrix heatmap from verified metrics.json with large bold numbers."""
+    _configure_academic_rc()
+    import json
+    m = json.loads((BASE_DIR / "results" / "final" / "metrics.json").read_text(encoding="utf-8"))
+    cm = np.array(m[model_key]["confusion_matrix_norm"], dtype=float)
+    short_names = _load_short_class_names()
+
+    fig, ax = plt.subplots(figsize=(7.4, 4.95), dpi=300)
+    im = ax.imshow(cm, interpolation="nearest", cmap=cmap, vmin=0.0, vmax=1.0, aspect="auto")
+    cbar = plt.colorbar(im, ax=ax, fraction=0.04, pad=0.03)
+    cbar.ax.tick_params(labelsize=9.5)
+
+    for i in range(cm.shape[0]):
+        for j in range(cm.shape[1]):
+            val = cm[i, j]
+            txt_col = "#FFFFFF" if val >= 0.45 else "#0F172A"
+            ax.text(j, i, f"{val:.2f}", ha="center", va="center",
+                    fontsize=9.4, fontweight="bold" if val >= 0.15 else "normal", color=txt_col)
+
+    ax.set_title(title, fontsize=12.0, fontweight="bold", pad=8)
+    ax.set_xlabel("Prediksi Kelas", fontsize=10.5, fontweight="bold", labelpad=6)
+    ax.set_ylabel("Kelas Aktual", fontsize=10.5, fontweight="bold", labelpad=6)
+    ax.set_xticks(np.arange(10))
+    ax.set_yticks(np.arange(10))
+    ax.set_xticklabels(short_names, rotation=32, ha="right", fontsize=9.4, fontweight="bold")
+    ax.set_yticklabels(short_names, fontsize=9.4, fontweight="bold")
 
     plt.tight_layout()
     out_path.parent.mkdir(parents=True, exist_ok=True)
@@ -626,7 +836,13 @@ def generate_all_diagrams():
     generate_architecture_efficientnetv2b2(FIG_DIR / "architecture_efficientnetv2b2.png")
     generate_preprocessing_samples(FIG_DIR / "preprocessing_samples.png")
     generate_prediction_examples(FIG_DIR / "prediction_examples.png")
-    print("[OK] Generated all IEEE-style & A4-readable split diagrams in", FIG_DIR)
+    generate_dataset_distribution(FIG_DIR / "dataset_distribution.png")
+    generate_training_curves_cnn(FIG_DIR / "training_curves_custom_cnn.png")
+    generate_training_curves_b2(FIG_DIR / "training_curves_efficientnetv2b2.png")
+    generate_model_comparison(FIG_DIR / "model_comparison.png")
+    generate_confusion_matrix_plot("custom_cnn", "Confusion Matrix Ternormalisasi — Model A (Custom CNN)", "Blues", FIG_DIR / "confusion_matrix_custom_cnn.png")
+    generate_confusion_matrix_plot("efficientnetv2b2", "Confusion Matrix Ternormalisasi — Model B (EfficientNetV2B2)", "Greens", FIG_DIR / "confusion_matrix_efficientnetv2b2.png")
+    print("[OK] Generated all 14 large A4-scale readable diagrams & plots in", FIG_DIR)
 
 
 if __name__ == "__main__":
