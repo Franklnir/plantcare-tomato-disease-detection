@@ -290,16 +290,16 @@ def build_academic_report(base_dir: Path, output_docx: Path):
         _style_table_cell(c, font_size=10, bold=True, align=WD_ALIGN_PARAGRAPH.CENTER)
 
     members_rows = [
-        ("Anggota 1 (Ketua)", "Faisal Fajar M\nNIM: 312310123", "Koordinator Proyek", "Pendahuluan, rumusan masalah, studi literatur, integrasi akhir & koordinasi Colab."),
-        ("Anggota 2", "Sena Dwi Ilham Santoso\nNIM: 312310803", "Data & Preprocessing Lead", "Akuisisi PlantVillage, verifikasi lisensi/kualitas, Stratified Group Split & Bab III."),
-        ("Anggota 3", "Muhammad Dhean Shfawan\nNIM: 312310139", "Model & Training Lead", "Perancangan arsitektur Model A & B, callback Macro-F1, training GPU & Bab IV–V."),
-        ("Anggota 4", "Irsyad\nNIM: 312310512", "Evaluasi, QA & Demo Lead", "Pengujian locked test set, confusion matrix, error analysis, demo CLI/Web & Bab VI–VII."),
+        ("Irsyad\nNIM: 312310512", "Koordinator & Training Model", "Perancangan arsitektur Model A & B, pipeline training GPU Tesla T4, tuning & Bab IV–V."),
+        ("Faisal Fajar M\nNIM: 312310123", "Evaluasi & Demo Lead", "Pengujian 7.262 citra uji, confusion matrix, error analysis, demo CLI/Web & Bab VI."),
+        ("Sena Dwi Ilham Santoso\nNIM: 312310803", "Pendahuluan & Literatur", "Latar belakang, rumusan masalah, tujuan, kajian 12 literatur IEEE & Bab I–II."),
+        ("Muhammad Dhean Shfawan\nNIM: 312310139", "Dataset Card & Dokumentasi", "Profil dataset PlantVillage, grafik sebaran, kesimpulan keterbatasan, Bab III & VII."),
     ]
-    for a, nm, pr, fg in members_rows:
+    for nm, pr, fg in members_rows:
         row_obj = tab_cov.add_row()
         set_row_cant_split(row_obj)
         row = row_obj.cells
-        row[0].text, row[1].text, row[2].text, row[3].text = a, nm, pr, fg
+        row[0].text, row[1].text, row[2].text, row[3].text = f"Anggota {members_rows.index((nm, pr, fg)) + 1}", nm, pr, fg
         for idx_c, c in enumerate(row):
             set_cell_margins(c)
             _style_table_cell(c, font_size=9.5, bold=(idx_c == 0))
@@ -804,11 +804,11 @@ def build_academic_report(base_dir: Path, output_docx: Path):
         _style_table_cell(c, font_size=9.0, bold=True, align=WD_ALIGN_PARAGRAPH.CENTER)
 
     cont_rows = [
-        ("Faisal Fajar M\nNIM: 312310123", "Anggota 1 (Koordinator)", "Perumusan masalah, studi literatur IEEE, koordinasi Colab GPU, Bab I & II.", "docs/scope.md, docs/decisions.md, riwayat eksekusi Colab."),
-        ("Sena Dwi Ilham Santoso\nNIM: 312310803", "Anggota 2 (Data & Split)", "Akuisisi PlantVillage, verifikasi lisensi, group split 0-leakage, Bab III.", "src/plantcare/dataset.py, split.py, data/audit/split_audit.json."),
-        ("Muhammad Dhean Shfawan\nNIM: 312310139", "Anggota 3 (Model & Training)", "Arsitektur Model A & B, callback Macro-F1, tuning GPU, Bab IV & V.", "src/plantcare/models.py, train.py, runs/*/history*.csv, selection.json."),
-        ("Irsyad\nNIM: 312310512", "Anggota 4 (Evaluasi & Demo)", "Uji locked test set, confusion matrix, error analysis, demo CLI/Web, Bab VI & VII.", "src/plantcare/evaluate.py, export.py, demo.py, results/final/*."),
-        ("Seluruh Anggota Kelompok 1", "Integrasi & Validasi", "Review silang angka laporan vs CSV/JSON, uji demo individu, persiapan Q&A.", "Kelompok_01_TIF701_Laporan.pdf, Presentasi.pptx, Kode_Program.zip."),
+        ("Irsyad\nNIM: 312310512", "Koordinator & Training Model", "Arsitektur Model A & B, split 0-leakage, callback val_macro_f1, training GPU T4, Bab IV & V.", "src/plantcare/models.py, train.py, split.py, selection.json."),
+        ("Faisal Fajar M\nNIM: 312310123", "Evaluasi & Demo Lead", "Uji 7.262 citra test, confusion matrix, error analysis, reload parity, demo CLI/Web & Bab VI.", "src/plantcare/evaluate.py, export.py, demo.py, results/final/*."),
+        ("Sena Dwi Ilham Santoso\nNIM: 312310803", "Pendahuluan & Literatur", "Latar belakang masalah, tujuan, kajian 12 literatur IEEE & penyelarasan slide, Bab I & II.", "docs/scope.md, docs/references.md, docs/decisions.md."),
+        ("Muhammad Dhean Shfawan\nNIM: 312310139", "Dataset Card & Dokumentasi", "Profil PlantVillage (36.320 citra, CC BY-SA 3.0), grafik distribusi, kesimpulan, Bab III & VII.", "docs/dataset_card.md, dataset_distribution.png, berkas final."),
+        ("Seluruh Anggota Kelompok 1", "Integrasi & Validasi", "Review silang angka laporan vs CSV/JSON, uji demo individu, persiapan tanya jawab.", "Kelompok_01_TIF701_Laporan.pdf, Presentasi.pptx, Kode_Program.zip."),
     ]
     for nm, pr, tg, bk in cont_rows:
         r = tab_cont.add_row().cells

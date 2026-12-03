@@ -197,10 +197,10 @@ plantcare-tomato-disease-detection/
 **Kelompok:** 1  
 **Dosen Pengampu:** Donny Maulana, S.Kom., M.M.S.I.  
 
-* **Faisal Fajar M — NIM `312310123` (Anggota 1 / Koordinator Proyek):** Perumusan masalah, studi literatur IEEE, penyusunan Bab I–II, dan koordinasi eksperimen Google Colab GPU.
-* **Sena Dwi Ilham Santoso — NIM `312310803` (Anggota 2 / Data & Split Lead):** Akuisisi PlantVillage resmi (CC BY-SA 3.0), klastering grup daun, audit 0 data leakage, dan penyusunan Bab III.
-* **Muhammad Dhean Shfawan — NIM `312310139` (Anggota 3 / Model & Training Lead):** Perancangan arsitektur Custom CNN & EfficientNetV2B2, two-phase fine-tuning, penguncian `val_macro_f1`, dan Bab IV–V.
-* **Irsyad — NIM `312310512` (Anggota 4 / Evaluasi, QA & Demo Lead):** Evaluasi data uji 7.262 citra, matriks konfusi, analisis kesalahan, uji parity model rilis, antarmuka demo CLI/Web, dan Bab VI–VII.
+* **Irsyad — NIM `312310512` (Koordinator & Model Training Lead):** Perancangan arsitektur Custom CNN & EfficientNetV2B2, skrip split anti-leakage, pipeline training GPU Tesla T4, two-phase fine-tuning, penguncian `val_macro_f1`, dan Bab IV–V.
+* **Faisal Fajar M — NIM `312310123` (Evaluasi Metrik & Demo Lead):** Evaluasi data uji 7.262 citra, matriks konfusi, analisis kesalahan, uji reload parity model rilis, antarmuka demo CLI/Web, dan Bab VI.
+* **Sena Dwi Ilham Santoso — NIM `312310803` (Pendahuluan & Studi Literatur):** Perumusan masalah, urgensi, kajian 12 literatur ilmiah IEEE, penulisan Bab I–II, dan penyelarasan presentasi.
+* **Muhammad Dhean Shfawan — NIM `312310139` (Dokumentasi Dataset & Pengemasan):** Pendataan dataset PlantVillage (36.320 citra, CC BY-SA 3.0), grafik distribusi & pra-pemrosesan, penulisan Bab III & VII (Kesimpulan/Keterbatasan), serta pengemasan berkas akhir.
 
 ---
 
