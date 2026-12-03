@@ -75,6 +75,53 @@ def add_caption(doc, text, is_table=False):
     return p
 
 
+def add_rich_runs(paragraph, tokens, size=12, color=RGBColor(0, 0, 0)):
+    """Append styled Times New Roman runs from strings or (text, style_tag) tuples."""
+    for tok in tokens:
+        text, kind = (tok, "normal") if isinstance(tok, str) else tok
+        r = paragraph.add_run(text)
+        r.font.name = "Times New Roman"
+        r.font.size = Pt(size)
+        r.font.color.rgb = color
+        if "i" in kind:
+            r.font.italic = True
+        if "b" in kind:
+            r.font.bold = True
+        if "sub" in kind:
+            r.font.subscript = True
+        if "sup" in kind:
+            r.font.superscript = True
+
+
+def add_equation(doc, tokens, eq_label):
+    """Add a centered academic equation row with right-aligned numbering on A4 16 cm width."""
+    tab = doc.add_table(rows=1, cols=2)
+    tab.alignment = WD_TABLE_ALIGNMENT.CENTER
+    tab.autofit = False
+    tab.columns[0].width = Inches(5.60)
+    tab.columns[1].width = Inches(0.69)
+    set_row_cant_split(tab.rows[0])
+    set_table_borders(tab, color="FFFFFF", sz="0", val="none")
+    c_eq, c_num = tab.rows[0].cells
+    c_eq.width = Inches(5.60)
+    c_num.width = Inches(0.69)
+    for cell, align in ((c_eq, WD_ALIGN_PARAGRAPH.CENTER), (c_num, WD_ALIGN_PARAGRAPH.RIGHT)):
+        set_cell_margins(cell, top=40, bottom=55, left=20, right=20)
+        p = cell.paragraphs[0]
+        p.alignment = align
+        p.paragraph_format.line_spacing = 1.15
+        p.paragraph_format.space_before = Pt(2)
+        p.paragraph_format.space_after = Pt(2)
+    add_rich_runs(c_eq.paragraphs[0], tokens, size=11.5)
+    add_rich_runs(c_num.paragraphs[0], [(eq_label, "normal")], size=11.5)
+    p_sp = doc.add_paragraph()
+    p_sp.paragraph_format.space_before = Pt(0)
+    p_sp.paragraph_format.space_after = Pt(2)
+    p_sp.paragraph_format.line_spacing = 1.0
+    r_sp = p_sp.add_run("")
+    r_sp.font.size = Pt(2)
+
+
 def load_artifacts(base_dir: Path):
     res_dir = base_dir / "results" / "final"
     metrics = {}
@@ -421,9 +468,32 @@ def build_academic_report(base_dir: Path, output_docx: Path):
     add_h1("BAB II. LANDASAN TEORI DAN STUDI LITERATUR")
 
     add_h2("2.1 Kecerdasan Buatan, CNN, dan Transfer Learning EfficientNetV2B2")
-    doc.add_paragraph(
-        "Convolutional Neural Network (CNN) merupakan kelas jaringan syaraf tiruan yang dirancang khusus untuk memproses data spasial dua dimensi melalui mekanisme berbagi parameter (parameter sharing) dan konektivitas lokal [10], [11]. Pada setiap lapisan konvolusi, kernel filter K berdimensi (k_h × k_w) memindai peta fitur masukan I menghasilkan keluaran S(i, j) = ∑_m ∑_n I(i - m, j - n) · K(m, n) + b. Luaran konvolusi distabilkan menggunakan Batch Normalization (menormalisasi rata-rata dan variansi per mini-batch), diaktifkan secara non-linear melalui Rectified Linear Unit (ReLU) f(x) = max(0, x) untuk mencegah lenyapnya gradien [10], diringkas spasialnya dengan MaxPooling2D serta Global Average Pooling (GAP), dan dipetakan menjadi distribusi probabilitas Softmax pada 10 kelas keluaran [11]."
-    )
+    p_cnn_1 = doc.add_paragraph()
+    p_cnn_1.paragraph_format.keep_with_next = True
+    add_rich_runs(p_cnn_1, [
+        "Convolutional Neural Network (CNN) merupakan kelas jaringan syaraf tiruan yang dirancang khusus untuk memproses data spasial dua dimensi melalui mekanisme berbagi parameter (parameter sharing) dan konektivitas lokal [10], [11]. Pada setiap lapisan konvolusi, kernel filter ",
+        ("K", "i"), " berdimensi (", ("k", "i"), ("h", "isub"), " × ", ("k", "i"), ("w", "isub"),
+        ") memindai peta fitur masukan ", ("I", "i"), " menghasilkan peta fitur keluaran ",
+        ("S", "i"), "(", ("i", "i"), ", ", ("j", "i"), ") sebagaimana dirumuskan pada Persamaan (1):",
+    ])
+    add_equation(doc, [
+        ("S", "i"), "(", ("i", "i"), ", ", ("j", "i"), ")  =  ∑", ("m", "isub"), " ∑", ("n", "isub"), " ",
+        ("I", "i"), "(", ("i", "i"), " − ", ("m", "i"), ", ", ("j", "i"), " − ", ("n", "i"), ") · ",
+        ("K", "i"), "(", ("m", "i"), ", ", ("n", "i"), ") + ", ("b", "i"),
+    ], "(1)")
+
+    p_cnn_2 = doc.add_paragraph()
+    p_cnn_2.paragraph_format.keep_with_next = True
+    add_rich_runs(p_cnn_2, [
+        "Luaran konvolusi distabilkan menggunakan Batch Normalization, diaktifkan secara non-linear melalui Rectified Linear Unit (ReLU) untuk mencegah lenyapnya gradien [10], diringkas spasialnya dengan MaxPooling2D serta Global Average Pooling (GAP), dan dipetakan menjadi distribusi probabilitas Softmax pada 10 kelas keluaran sebagaimana Persamaan (2) dan Persamaan (3) [11]:",
+    ])
+    add_equation(doc, [
+        ("f", "i"), "(", ("x", "i"), ")  =  max(0, ", ("x", "i"), ")",
+    ], "(2)")
+    add_equation(doc, [
+        ("p", "i"), ("c", "isub"), "  =  exp(", ("z", "i"), ("c", "isub"), ")  /  ∑",
+        ("k", "isub"), ("=1..10", "sub"), " exp(", ("z", "i"), ("k", "isub"), ")",
+    ], "(3)")
     doc.add_paragraph(
         "Transfer learning memanfaatkan representasi visual umum yang telah dipelajari model pada dataset berskala masif ImageNet-1k (lebih dari 1,2 juta citra dalam 1.000 kelas) [7]. Lapisan-lapisan awal backbone telah menguasai detektor tepi, gradasi warna, dan tekstur dasar, sehingga pelatihan dapat difokuskan pada adaptasi lapisan klasifikasi dan penyetelan halus (fine-tuning) lapisan teratas terhadap karakteristik lesi penyakit daun tomat. Penelitian ini memilih arsitektur EfficientNetV2B2 yang diperkenalkan Tan dan Le (2021) [2] karena memanfaatkan blok Fused-MBConv pada tahap awal guna mempercepat pemrosesan di GPU modern, dipadukan dengan blok MBConv terkompresi dan compound scaling yang dioptimalkan untuk resolusi masukan 260 × 260 piksel [2], [6]."
     )
@@ -437,10 +507,12 @@ def build_academic_report(base_dir: Path, output_docx: Path):
     tab_lit.alignment = WD_TABLE_ALIGNMENT.CENTER
     hl = tab_lit.rows[0].cells
     hl[0].text, hl[1].text, hl[2].text, hl[3].text = "Studi / Rujukan", "Model & Metode", "Protokol Split Data", "Perbedaan & Temuan Kritis"
+    set_row_cant_split(tab_lit.rows[0], is_header=True)
     for c in hl:
         set_cell_background(c, "EDF2F7")
         set_cell_margins(c)
         _style_table_cell(c, font_size=9.0, bold=True, align=WD_ALIGN_PARAGRAPH.CENTER)
+        c.paragraphs[0].paragraph_format.keep_with_next = True
 
     lit_rows = [
         ("Mohanty et al. (2016) [1]", "AlexNet, GoogLeNet", "Random Split (80:20)", "Akurasi lab >99%, anjlok ke 31,4% pada citra luar kebun."),
@@ -551,7 +623,9 @@ def build_academic_report(base_dir: Path, output_docx: Path):
         "Kedua model dibangun dengan kontrak masukan seragam (260 × 260 × 3 float32) dan lapisan klasifikasi Softmax 10 kelas agar perbandingan eksperimen berlangsung adil (Gambar 4 dan Tabel 4):"
     )
     doc.add_paragraph(
-        "1. Model A (Custom CNN from Scratch): Terdiri atas 3 blok ekstraksi fitur berurutan dengan filter Conv2D (32, 64, dan 128 unit, kernel 3 × 3, padding same, tanpa bias, inisialisasi He normal), masing-masing diikuti BatchNormalization, aktivasi ReLU, dan MaxPooling2D (2 × 2). Representasi spasial akhir (32 × 32 × 128) diagregasi oleh GlobalAveragePooling2D (128 dimensi), melewati Dense(128, ReLU), Dropout(0,3) untuk regularisasi, dan Dense(10, Softmax). Total bobot terukur pada model terlatih adalah 111.722 parameter (111.274 trainable; ukuran berkas 1,36 MB).\n"
+        "1. Model A (Custom CNN from Scratch): Terdiri atas 3 blok ekstraksi fitur berurutan dengan filter Conv2D (32, 64, dan 128 unit, kernel 3 × 3, padding same, tanpa bias, inisialisasi He normal), masing-masing diikuti BatchNormalization, aktivasi ReLU, dan MaxPooling2D (2 × 2). Representasi spasial akhir (32 × 32 × 128) diagregasi oleh GlobalAveragePooling2D (128 dimensi), melewati Dense(128, ReLU), Dropout(0,3) untuk regularisasi, dan Dense(10, Softmax). Total bobot terukur pada model terlatih adalah 111.722 parameter (111.274 trainable; ukuran berkas 1,36 MB)."
+    )
+    doc.add_paragraph(
         "2. Model B (EfficientNetV2B2 Transfer Learning): Memanfaatkan backbone EfficientNetV2B2 berinisialisasi bobot ImageNet-1k (include_top=False, include_preprocessing=True) yang tersusun atas stage Fused-MBConv pada lapisan bawah serta MBConv + Squeeze-and-Excitation pada lapisan lanjut [2]. Vektor fitur keluaran backbone diagregasi langsung melalui GlobalAveragePooling2D (1.408 fitur), Dropout(0,3), dan lapisan klasifikasi akhir Dense(10, Softmax). Berdasarkan perhitungan graf aktual model rilis Keras v3, arsitektur ini memiliki 8.783.464 parameter total dengan ukuran berkas model 45,15 MB."
     )
     add_figure("architecture_diagram.png", "Gambar 4. Diagram Arsitektur Neural Network Model A (Custom CNN) vs Model B (EfficientNetV2B2)", width_in=5.8)
@@ -591,9 +665,16 @@ def build_academic_report(base_dir: Path, output_docx: Path):
     doc.add_paragraph(
         "Seluruh pelatihan penuh dan pengujian evaluasi dieksekusi di Google Colab menggunakan akselerator GPU NVIDIA Tesla T4 (16 GB VRAM), Driver NVIDIA 580.82.07, CUDA 13.0, TensorFlow 2.21.0, Keras 3, serta Python 3.13 pada runtime cloud (dan Python 3.11.16 pada verifikasi CPU lokal). Seed deterministik global ditetapkan bernilai 42 dengan batch size 16 serta pipeline tf.data berfitur AUTOTUNE prefetching."
     )
-    doc.add_paragraph(
-        "Skenario pelatihan dirancang sebagai berikut: (1) Model A dilatih maksimal 30 epoch menggunakan optimizer Adam (learning rate 10^-3) dengan callback pemantau val_macro_f1 dan EarlyStopping patience 5; (2) Model B dilatih melalui dua tahap [7]: Tahap B1 (Warmup Head) selama 10 epoch dengan seluruh backbone dibekukan (trainable=False, Adam LR 10^-3) guna menstabilkan bobot kepala klasifikasi, dilanjutkan Tahap B2 (Fine-Tuning) selama 20 epoch membuka tepat 30 layer teratas backbone dengan menjaga seluruh lapisan BatchNormalization tetap beku agar statistik mean/variansi ImageNet tidak terdistorsi, memakai learning rate kecil 10^-5 untuk mencegah catastrophic forgetting. Seleksi final dikunci pada results/final/selection.json berdasarkan nilai val_macro_f1 tertinggi."
-    )
+    p_scen = doc.add_paragraph()
+    add_rich_runs(p_scen, [
+        "Skenario pelatihan dirancang sebagai berikut: (1) Model A dilatih maksimal 30 epoch menggunakan optimizer Adam (learning rate 10",
+        ("−3", "sup"),
+        ") dengan callback pemantau val_macro_f1 dan EarlyStopping patience 5; (2) Model B dilatih melalui dua tahap [7]: Tahap B1 (Warmup Head) selama 10 epoch dengan seluruh backbone dibekukan (trainable=False, Adam LR 10",
+        ("−3", "sup"),
+        ") guna menstabilkan bobot kepala klasifikasi, dilanjutkan Tahap B2 (Fine-Tuning) selama 20 epoch membuka tepat 30 layer teratas backbone dengan menjaga seluruh lapisan BatchNormalization tetap beku agar statistik mean/variansi ImageNet tidak terdistorsi, memakai learning rate kecil 10",
+        ("−5", "sup"),
+        ") untuk mencegah catastrophic forgetting. Seleksi final dikunci pada results/final/selection.json berdasarkan nilai val_macro_f1 tertinggi.",
+    ])
 
     add_h2("5.2 Reproducibility dan Cara Menjalankan Program Demo")
     doc.add_paragraph(
@@ -609,16 +690,28 @@ def build_academic_report(base_dir: Path, output_docx: Path):
     doc.add_paragraph(
         "Selama pelatihan di GPU Tesla T4 (1.210,6 detik untuk Model A; 5.390,7 detik total untuk Model B), teramati perbedaan konvergensi yang tajam (Gambar 5 dan Gambar 6). Pada Model A (Custom CNN), akurasi latih naik dari 79,13% menjadi 83,75% pada epoch ke-9, tetapi metrik validasi berosilasi hebat (val_loss melonjak hingga 8,22–17,57) sehingga EarlyStopping menghentikan pelatihan pada epoch ke-9 dan mengunci checkpoint terbaik epoch ke-4 dengan val_macro_f1 hanya 0,1266 (val_loss 8,4943)."
     )
-    doc.add_paragraph(
-        "Sebaliknya, pada Model B (EfficientNetV2B2), fase warmup 10 epoch menaikkan val_macro_f1 secara bertahap dari 0,1452 menjadi 0,3174 (val_accuracy 48,81%). Begitu fase fine-tuning 30 layer teratas berjalan 20 epoch dengan LR 10^-5, performa validasi melonjak stabil hingga epoch ke-20 mencapai puncak terbaik val_accuracy 69,43%, val_loss 1,0448, dan val_macro_f1 0,6250 (tanpa tanda overfitting ekstrem). Protokol seleksi (selection.json) mengunci EfficientNetV2B2 sebagai model rilis terpilih sebelum data uji dibuka."
-    )
+    p_dyn_b = doc.add_paragraph()
+    add_rich_runs(p_dyn_b, [
+        "Sebaliknya, pada Model B (EfficientNetV2B2), fase warmup 10 epoch menaikkan val_macro_f1 secara bertahap dari 0,1452 menjadi 0,3174 (val_accuracy 48,81%). Begitu fase fine-tuning 30 layer teratas berjalan 20 epoch dengan LR 10",
+        ("−5", "sup"),
+        ", performa validasi melonjak stabil hingga epoch ke-20 mencapai puncak terbaik val_accuracy 69,43%, val_loss 1,0448, dan val_macro_f1 0,6250 (tanpa tanda overfitting ekstrem). Protokol seleksi (selection.json) mengunci EfficientNetV2B2 sebagai model rilis terpilih sebelum data uji dibuka.",
+    ])
     add_figure("training_curves_custom_cnn.png", "Gambar 5. Kurva Loss, Akurasi, dan Validation Macro-F1 Model A (Custom CNN, Stop Epoch 9)", width_in=5.2)
     add_figure("training_curves_efficientnetv2b2.png", "Gambar 6. Kurva Loss, Akurasi, dan Validation Macro-F1 Model B (EfficientNetV2B2, 10 Ep Head + 20 Ep FT)", width_in=5.2)
 
     add_h2("6.2 Perbandingan Performa Komprehensif pada Data Uji Terkunci (7.262 Citra)")
-    doc.add_paragraph(
-        "Setelah model dikunci, evaluasi dijalankan satu kali pada 7.262 citra test set murni yang belum pernah dilihat. Seluruh metrik klasifikasi wajib—Accuracy, Macro Precision, Macro Recall, Macro-F1, Weighted-F1, hingga latensi—dirangkum pada Tabel 5 dan divisualisasikan pada Gambar 7."
-    )
+    p_eval = doc.add_paragraph()
+    p_eval.paragraph_format.keep_with_next = True
+    add_rich_runs(p_eval, [
+        "Setelah model dikunci, evaluasi dijalankan satu kali pada 7.262 citra test set murni yang belum pernah dilihat. Karena kelas tidak seimbang, evaluasi menekankan Macro-F1 pada Persamaan (4) (dengan ",
+        ("C", "i"),
+        " = 10 kelas) bersama Accuracy, Macro Precision, Macro Recall, Weighted-F1, dan latensi pada Tabel 5 serta Gambar 7:",
+    ])
+    add_equation(doc, [
+        "Macro-F1  =  (1 / ", ("C", "i"), ") · ∑", ("c", "isub"), ("=1..", "sub"), ("C", "isub"),
+        " [ (2 · Precision", ("c", "isub"), " · Recall", ("c", "isub"), ") / (Precision", ("c", "isub"),
+        " + Recall", ("c", "isub"), ") ]",
+    ], "(4)")
 
     tab_res = doc.add_table(rows=1, cols=4)
     tab_res.alignment = WD_TABLE_ALIGNMENT.CENTER
@@ -739,10 +832,14 @@ def build_academic_report(base_dir: Path, output_docx: Path):
     add_h1("BAB VII. KESIMPULAN, KETERBATASAN, DAN PENGEMBANGAN")
 
     add_h2("7.1 Kesimpulan")
+    doc.add_paragraph("Penelitian Proyek Akhir Kelompok 1 TIF701 menyimpulkan tiga temuan utama berdasarkan bukti eksperimen nyata:")
     doc.add_paragraph(
-        "Penelitian Proyek Akhir Kelompok 1 TIF701 menyimpulkan tiga temuan utama berdasarkan bukti eksperimen nyata:\n"
-        "1. Di bawah protokol Stratified Group Split bebas kebocoran data pada 36.320 citra daun tomat (18.147 grup daun independen, 0 leakage), Custom CNN 3-blok dari awal (111.722 parameter) gagal melakukan generalisasi memadai dengan Test Accuracy 36,59%, Macro-F1 12,69%, dan mengalami kolaps pada 7 dari 10 kelas.\n"
-        "2. Pendekatan Transfer Learning EfficientNetV2B2 (ImageNet-1k) dengan fine-tuning dua tahap pada 30 layer teratas berhasil mengungguli baseline secara numerik dengan marjin substansial: meraih Test Accuracy 69,43% (+32,84%), Macro Precision 73,61% (+64,80%), Macro Recall 62,94% (+39,60%), dan Macro-F1 62,58% (+49,89%), sekaligus mereduksi jumlah kesalahan uji lebih dari separuh.\n"
+        "1. Di bawah protokol Stratified Group Split bebas kebocoran data pada 36.320 citra daun tomat (18.147 grup daun independen, 0 leakage), Custom CNN 3-blok dari awal (111.722 parameter) gagal melakukan generalisasi memadai dengan Test Accuracy 36,59%, Macro-F1 12,69%, dan mengalami kolaps pada 7 dari 10 kelas."
+    )
+    doc.add_paragraph(
+        "2. Pendekatan Transfer Learning EfficientNetV2B2 (ImageNet-1k) dengan fine-tuning dua tahap pada 30 layer teratas berhasil mengungguli baseline secara numerik dengan marjin substansial: meraih Test Accuracy 69,43% (+32,84%), Macro Precision 73,61% (+64,80%), Macro Recall 62,94% (+39,60%), dan Macro-F1 62,58% (+49,89%), sekaligus mereduksi jumlah kesalahan uji lebih dari separuh."
+    )
+    doc.add_paragraph(
         "3. Terdapat trade-off komputasi nyata antara ukuran berkas (1,36 MB vs 45,15 MB) dan latensi inferensi batch-1 eager (16,02 ms vs 415,57 ms), di mana bobot 45,15 MB milik EfficientNetV2B2 telah diekspor sebagai release model dengan parity reload 100% dan siap didemonstrasikan via antarmuka CLI maupun Web."
     )
 

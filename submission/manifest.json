@@ -8,17 +8,17 @@
       "key": "report_pdf",
       "filename": "Kelompok_01_TIF701_Laporan.pdf",
       "description": "Laporan Lengkap Proyek Akhir TIF701 (Format PDF)",
-      "size_bytes": 1192999,
-      "size_mb": 1.14,
-      "sha256": "46dd5237c37bcb8e53d213233df7cb22921e6fb8f82c1d57b8a32a1a9a004f50"
+      "size_bytes": 1213948,
+      "size_mb": 1.16,
+      "sha256": "edd89cbd8cc4f22673efa6dd7be3a691eb11a1bbc5baed24cc59025cbdb90492"
     },
     {
       "key": "report_docx",
       "filename": "Kelompok_01_TIF701_Laporan.docx",
       "description": "Laporan Lengkap Proyek Akhir TIF701 (Format Word DOCX)",
-      "size_bytes": 6652234,
-      "size_mb": 6.34,
-      "sha256": "ee0181b0559ce9f821d2c8237fa18f247d5e08ebd99e9a7156709f814dc53a12"
+      "size_bytes": 6653502,
+      "size_mb": 6.35,
+      "sha256": "232af2ae705adeaa9b74cc0cf0303a5ce76f632a4296c8461eb8feb3b0e8434f"
     },
     {
       "key": "presentation_pptx",
@@ -32,9 +32,9 @@
       "key": "code_bundle",
       "filename": "Kelompok_01_TIF701_Kode_Program.zip",
       "description": "Paket Kode Sumber Lengkap & Reproducible (ZIP)",
-      "size_bytes": 6931498,
+      "size_bytes": 6932338,
       "size_mb": 6.61,
-      "sha256": "ee96d3ecb6daee5697b731975c2cba1226cb033d08654745afe7f6224603d222"
+      "sha256": "15ebcc1f058d5ee52dd21ceb4f3e6c8ee1721437ffa4dd7429b205f5338af486"
     },
     {
       "key": "release_model",
