@@ -309,9 +309,10 @@ def build_presentation(base_dir: Path, output_pptx: Path):
     add_textbox_lines(s1, Inches(0.98), Inches(5.06), Inches(7.80), Inches(1.82), [
         {"text": "Dosen Pengampu: Donny Maulana, S.Kom., M.M.S.I.   |   S1 Teknik Informatika", "font": "Calibri", "size": 11.5, "bold": True, "color": GOLD, "space_before": 0},
         {"text": "Anggota Kelompok 1:", "font": "Calibri", "size": 11.0, "bold": True, "color": WHITE, "space_before": 6},
-        {"text": "• Irsyad [Isi Nama & NIM] (Ketua / Koordinator)", "font": "Calibri", "size": 10.8, "color": RGBColor(226, 232, 240), "space_before": 3},
-        {"text": "• [Isi Nama & NIM Anggota 2] (Data & Split)     • [Isi Nama & NIM Anggota 3] (Model & Training)", "font": "Calibri", "size": 10.8, "color": RGBColor(226, 232, 240), "space_before": 2},
-        {"text": "• [Isi Nama & NIM Anggota 4] (Evaluasi, QA & Demo)", "font": "Calibri", "size": 10.8, "color": RGBColor(226, 232, 240), "space_before": 2},
+        {"text": "• Faisal Fajar M — NIM 312310123 (Anggota 1 / Koordinator)", "font": "Calibri", "size": 10.4, "color": RGBColor(226, 232, 240), "space_before": 3},
+        {"text": "• Sena Dwi Ilham Santoso — NIM 312310803 (Anggota 2 / Data & Split)", "font": "Calibri", "size": 10.4, "color": RGBColor(226, 232, 240), "space_before": 2},
+        {"text": "• Muhammad Dhean Shfawan — NIM 312310139 (Anggota 3 / Model & Training)", "font": "Calibri", "size": 10.4, "color": RGBColor(226, 232, 240), "space_before": 2},
+        {"text": "• Irsyad — NIM 312310512 (Anggota 4 / Evaluasi, QA & Demo)", "font": "Calibri", "size": 10.4, "color": RGBColor(226, 232, 240), "space_before": 2},
     ])
 
     add_textbox_lines(s1, Inches(9.65), Inches(0.42), Inches(3.45), Inches(0.35), [{
@@ -793,10 +794,10 @@ def build_presentation(base_dir: Path, output_pptx: Path):
         [2.75, 2.00, 3.85, 3.30],
         ["Nama Lengkap & NIM", "Peran Utama", "Tanggung Jawab & Bagian Laporan", "Bukti Kontribusi Nyata"],
         [
-            ["Irsyad [Isi Nama Lengkap]\nNIM: [Isi NIM]", "Anggota 1 (Ketua)", "Perumusan masalah, studi literatur IEEE, koordinasi Colab, Bab I & II.", "docs/scope.md, decisions.md, pengawasan GPU Colab"],
-            ["[Isi Nama Anggota 2]\nNIM: [Isi NIM]", "Data & Split Lead", "Akuisisi PlantVillage, audit lisensi, Stratified Group Split 0 leakage, Bab III.", "dataset.py, split.py, data/audit/split_audit.json"],
-            ["[Isi Nama Anggota 3]\nNIM: [Isi NIM]", "Model & Training Lead", "Arsitektur Custom CNN & EfficientNetV2B2, tuning GPU, seleksi val_macro_f1, Bab IV–V.", "models.py, train.py, history*.csv, selection.json"],
-            ["[Isi Nama Anggota 4]\nNIM: [Isi NIM]", "Evaluasi & Demo Lead", "Evaluasi 7.262 citra uji, confusion matrix, error analysis, demo CLI/Web, Bab VI–VII.", "evaluate.py, export.py, demo.py, results/final/*"],
+            ["Faisal Fajar M\nNIM: 312310123", "Anggota 1 (Ketua)", "Perumusan masalah, studi literatur IEEE, koordinasi Colab, Bab I & II.", "docs/scope.md, decisions.md, pengawasan GPU Colab"],
+            ["Sena Dwi Ilham Santoso\nNIM: 312310803", "Data & Split Lead", "Akuisisi PlantVillage, audit lisensi, Stratified Group Split 0 leakage, Bab III.", "dataset.py, split.py, data/audit/split_audit.json"],
+            ["Muhammad Dhean Shfawan\nNIM: 312310139", "Model & Training Lead", "Arsitektur Custom CNN & EfficientNetV2B2, tuning GPU, seleksi val_macro_f1, Bab IV–V.", "models.py, train.py, history*.csv, selection.json"],
+            ["Irsyad\nNIM: 312310512", "Evaluasi & Demo Lead", "Evaluasi 7.262 citra uji, confusion matrix, error analysis, demo CLI/Web, Bab VI–VII.", "evaluate.py, export.py, demo.py, results/final/*"],
         ],
         header_bg=EMERALD, font_size=9.8, highlight_col=0
     )

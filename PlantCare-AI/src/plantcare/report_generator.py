@@ -290,10 +290,10 @@ def build_academic_report(base_dir: Path, output_docx: Path):
         _style_table_cell(c, font_size=10, bold=True, align=WD_ALIGN_PARAGRAPH.CENTER)
 
     members_rows = [
-        ("Anggota 1 (Ketua)", "Irsyad [Isi Nama Lengkap]\nNIM: [Isi NIM]", "Koordinator Proyek", "Pendahuluan, rumusan masalah, studi literatur, integrasi akhir & koordinasi Colab."),
-        ("Anggota 2", "[Isi Nama Anggota 2]\nNIM: [Isi NIM]", "Data & Preprocessing Lead", "Akuisisi PlantVillage, verifikasi lisensi/kualitas, Stratified Group Split & Bab III."),
-        ("Anggota 3", "[Isi Nama Anggota 3]\nNIM: [Isi NIM]", "Model & Training Lead", "Perancangan arsitektur Model A & B, callback Macro-F1, training GPU & Bab IV–V."),
-        ("Anggota 4", "[Isi Nama Anggota 4]\nNIM: [Isi NIM]", "Evaluasi, QA & Demo Lead", "Pengujian locked test set, confusion matrix, error analysis, demo CLI/Web & Bab VI–VII."),
+        ("Anggota 1 (Ketua)", "Faisal Fajar M\nNIM: 312310123", "Koordinator Proyek", "Pendahuluan, rumusan masalah, studi literatur, integrasi akhir & koordinasi Colab."),
+        ("Anggota 2", "Sena Dwi Ilham Santoso\nNIM: 312310803", "Data & Preprocessing Lead", "Akuisisi PlantVillage, verifikasi lisensi/kualitas, Stratified Group Split & Bab III."),
+        ("Anggota 3", "Muhammad Dhean Shfawan\nNIM: 312310139", "Model & Training Lead", "Perancangan arsitektur Model A & B, callback Macro-F1, training GPU & Bab IV–V."),
+        ("Anggota 4", "Irsyad\nNIM: 312310512", "Evaluasi, QA & Demo Lead", "Pengujian locked test set, confusion matrix, error analysis, demo CLI/Web & Bab VI–VII."),
     ]
     for a, nm, pr, fg in members_rows:
         row_obj = tab_cov.add_row()
@@ -791,7 +791,7 @@ def build_academic_report(base_dir: Path, output_docx: Path):
 
     add_h2("Lampiran 1: Pembagian Kerja, Peran, dan Bukti Kontribusi Anggota")
     doc.add_paragraph(
-        "Catatan Integritas Identitas: Sesuai ketentuan Bagian D PDF dan etika akademik, kolom Nama Lengkap dan NIM di bawah ini diisi langsung oleh anggota kelompok yang bersangkutan setelah meninjau isi laporan, kode, serta demonstrasi sistem:"
+        "Sesuai ketentuan Bagian D PDF dan etika akademik TIF701, berikut adalah daftar anggota Kelompok 1 beserta peran utama, tanggung jawab penyusunan laporan, dan bukti kontribusi teknis dalam proyek:"
     )
 
     tab_cont = doc.add_table(rows=1, cols=4)
@@ -804,10 +804,10 @@ def build_academic_report(base_dir: Path, output_docx: Path):
         _style_table_cell(c, font_size=9.0, bold=True, align=WD_ALIGN_PARAGRAPH.CENTER)
 
     cont_rows = [
-        ("Irsyad [Isi Nama Lengkap]\nNIM: [Isi NIM]", "Anggota 1 (Koordinator)", "Perumusan masalah, studi literatur IEEE, koordinasi Colab GPU, Bab I & II.", "docs/scope.md, docs/decisions.md, riwayat eksekusi Colab."),
-        ("[Isi Nama Anggota 2]\nNIM: [Isi NIM]", "Anggota 2 (Data & Split)", "Akuisisi PlantVillage, verifikasi lisensi, group split 0-leakage, Bab III.", "src/plantcare/dataset.py, split.py, data/audit/split_audit.json."),
-        ("[Isi Nama Anggota 3]\nNIM: [Isi NIM]", "Anggota 3 (Model & Training)", "Arsitektur Model A & B, callback Macro-F1, tuning GPU, Bab IV & V.", "src/plantcare/models.py, train.py, runs/*/history*.csv, selection.json."),
-        ("[Isi Nama Anggota 4]\nNIM: [Isi NIM]", "Anggota 4 (Evaluasi & Demo)", "Uji locked test set, confusion matrix, error analysis, demo CLI/Web, Bab VI & VII.", "src/plantcare/evaluate.py, export.py, demo.py, results/final/*."),
+        ("Faisal Fajar M\nNIM: 312310123", "Anggota 1 (Koordinator)", "Perumusan masalah, studi literatur IEEE, koordinasi Colab GPU, Bab I & II.", "docs/scope.md, docs/decisions.md, riwayat eksekusi Colab."),
+        ("Sena Dwi Ilham Santoso\nNIM: 312310803", "Anggota 2 (Data & Split)", "Akuisisi PlantVillage, verifikasi lisensi, group split 0-leakage, Bab III.", "src/plantcare/dataset.py, split.py, data/audit/split_audit.json."),
+        ("Muhammad Dhean Shfawan\nNIM: 312310139", "Anggota 3 (Model & Training)", "Arsitektur Model A & B, callback Macro-F1, tuning GPU, Bab IV & V.", "src/plantcare/models.py, train.py, runs/*/history*.csv, selection.json."),
+        ("Irsyad\nNIM: 312310512", "Anggota 4 (Evaluasi & Demo)", "Uji locked test set, confusion matrix, error analysis, demo CLI/Web, Bab VI & VII.", "src/plantcare/evaluate.py, export.py, demo.py, results/final/*."),
         ("Seluruh Anggota Kelompok 1", "Integrasi & Validasi", "Review silang angka laporan vs CSV/JSON, uji demo individu, persiapan Q&A.", "Kelompok_01_TIF701_Laporan.pdf, Presentasi.pptx, Kode_Program.zip."),
     ]
     for nm, pr, tg, bk in cont_rows:

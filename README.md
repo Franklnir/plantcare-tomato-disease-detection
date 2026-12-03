@@ -197,8 +197,10 @@ plantcare-tomato-disease-detection/
 **Kelompok:** 1  
 **Dosen Pengampu:** Donny Maulana, S.Kom., M.M.S.I.  
 
-* **Franklyn Irsyad (Koordinator Proyek & Lead AI Engineer):** Perancangan arsitektur EfficientNetV2B2, pipeline training Google Colab GPU, anti-leakage group split, dan pengemasan model rilis.
-* **Anggota Kelompok:** Eksplorasi data awal (EDA) PlantVillage, evaluasi metrik Custom CNN baseline, penyusunan naskah laporan akademik, pembuatan slide presentasi, dan pengujian inferensi demonstrasi.
+* **Faisal Fajar M — NIM `312310123` (Anggota 1 / Koordinator Proyek):** Perumusan masalah, studi literatur IEEE, penyusunan Bab I–II, dan koordinasi eksperimen Google Colab GPU.
+* **Sena Dwi Ilham Santoso — NIM `312310803` (Anggota 2 / Data & Split Lead):** Akuisisi PlantVillage resmi (CC BY-SA 3.0), klastering grup daun, audit 0 data leakage, dan penyusunan Bab III.
+* **Muhammad Dhean Shfawan — NIM `312310139` (Anggota 3 / Model & Training Lead):** Perancangan arsitektur Custom CNN & EfficientNetV2B2, two-phase fine-tuning, penguncian `val_macro_f1`, dan Bab IV–V.
+* **Irsyad — NIM `312310512` (Anggota 4 / Evaluasi, QA & Demo Lead):** Evaluasi data uji 7.262 citra, matriks konfusi, analisis kesalahan, uji parity model rilis, antarmuka demo CLI/Web, dan Bab VI–VII.
 
 ---
 
