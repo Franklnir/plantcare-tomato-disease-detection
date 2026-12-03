@@ -185,7 +185,7 @@ plantcare-tomato-disease-detection/
 │   ├── configs/                     # experiment.yaml & class_names.json
 │   ├── data/audit/ & manifests/     # Manifest CSV train/val/test dan hasil audit split
 │   ├── models/release/              # Metadata & model rilis resmi
-│   └── results/final/               # CSV prediksi 7.262 citra & 10 diagram/grafik PNG publikasi
+│   └── results/final/               # CSV prediksi 7.262 citra & 14 diagram/grafik PNG publikasi
 └── README.md                        # Dokumentasi komprehensif ini
 ```
 

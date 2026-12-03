@@ -189,7 +189,8 @@ def _style_table_cell(cell, font_size=9.0, bold=False, align=WD_ALIGN_PARAGRAPH.
                 r.font.bold = True
 
 
-def build_academic_report(base_dir: Path, output_docx: Path):
+def build_academic_report(base_dir: Path, output_docx: Path, page_map: dict | None = None):
+    page_map = page_map or {}
     data = load_artifacts(base_dir)
     metrics = data["metrics"]
     comparison = data["comparison"]
@@ -413,28 +414,85 @@ def build_academic_report(base_dir: Path, output_docx: Path):
     )
 
     doc.add_page_break()
-    add_h1("DAFTAR ISI, TABEL, DAN GAMBAR")
-    toc_lines = (
-        "BAGIAN ISI LAPORAN (SESUAI STRUKTUR BAGIAN C TIF701)\n"
-        "• BAB I. PENDAHULUAN DAN IDENTIFIKASI MASALAH (Latar Belakang, Urgensi, Rumusan Masalah, Batasan)\n"
-        "• BAB II. LANDASAN TEORI DAN STUDI LITERATUR (CNN, Transfer Learning, EfficientNetV2B2, Data Leakage)\n"
-        "• BAB III. DATASET DAN PRA-PEMROSESAN DATA (Sumber PlantVillage, Split Anti-Leakage, Augmentasi)\n"
-        "• BAB IV. PERANCANGAN SISTEM DAN ARSITEKTUR MODEL (Alur Sistem, Custom CNN vs EfficientNetV2B2)\n"
-        "• BAB V. IMPLEMENTASI DAN SKENARIO EKSPERIMEN (GPU Tesla T4, Pelatihan Dua Tahap, Cara Menjalankan)\n"
-        "• BAB VI. HASIL, EVALUASI, DAN ANALISIS (Kurva Training, Metrik Test Set, Matriks Konfusi, Error Analysis)\n"
-        "• BAB VII. KESIMPULAN, KETERBATASAN, DAN PENGEMBANGAN\n"
-        "DAFTAR PUSTAKA (12 Rujukan Format IEEE) & LAMPIRAN (Kontribusi Anggota, Log AI, Audit Sistem)\n\n"
-        "DAFTAR GAMBAR: Gbr 1. Distribusi Dataset | Gbr 2. Contoh Pra-pemrosesan & Augmentasi | Gbr 3. Diagram Alur Sistem | "
-        "Gbr 4. Diagram Arsitektur Dual CNN | Gbr 5. Kurva Custom CNN | Gbr 6. Kurva EfficientNetV2B2 | "
-        "Gbr 7. Grafik Perbandingan Metrik | Gbr 8. Confusion Matrix Custom CNN | Gbr 9. Confusion Matrix EfficientNetV2B2 | Gbr 10. Contoh Prediksi Uji.\n"
-        "DAFTAR TABEL: Tbl 1. Identitas Kelompok (Sampul) | Tbl 2. Posisi Literatur | Tbl 3. Rincian Partisi 10 Kelas | "
-        "Tbl 4. Spesifikasi Arsitektur | Tbl 5. Komparasi Hasil Pengujian | Tbl 6. Metrik Per-Kelas | Tbl 7. Pembagian Kerja Anggota | Tbl 8. Log Bantuan AI."
-    )
-    p_toc = doc.add_paragraph(toc_lines)
-    p_toc.paragraph_format.line_spacing = 1.15
-    for r in p_toc.runs:
-        r.font.name = "Times New Roman"
-        r.font.size = Pt(10.5)
+    p_toc_title = doc.add_paragraph()
+    p_toc_title.alignment = WD_ALIGN_PARAGRAPH.CENTER
+    p_toc_title.paragraph_format.space_before = Pt(2)
+    p_toc_title.paragraph_format.space_after = Pt(6)
+    rt = p_toc_title.add_run("DAFTAR ISI, TABEL, DAN GAMBAR")
+    rt.font.name = "Times New Roman"
+    rt.font.size = Pt(13)
+    rt.font.bold = True
+
+    def add_toc_block(heading_txt, items):
+        ph = doc.add_paragraph()
+        ph.paragraph_format.space_before = Pt(5)
+        ph.paragraph_format.space_after = Pt(2)
+        ph.paragraph_format.keep_with_next = True
+        rh = ph.add_run(heading_txt)
+        rh.font.name = "Times New Roman"
+        rh.font.size = Pt(10)
+        rh.font.bold = True
+        rh.font.color.rgb = RGBColor(20, 45, 90)
+
+        t = doc.add_table(rows=len(items), cols=2)
+        t.alignment = WD_TABLE_ALIGNMENT.CENTER
+        t.autofit = False
+        t.columns[0].width = Inches(5.72)
+        t.columns[1].width = Inches(0.57)
+        set_table_borders(t, color="E2E8F0", sz="2", val="single")
+        for idx_r, (label, pg_key) in enumerate(items):
+            row = t.rows[idx_r]
+            set_row_cant_split(row)
+            c0, c1 = row.cells
+            c0.width = Inches(5.72)
+            c1.width = Inches(0.57)
+            c0.text = label
+            c1.text = str(page_map.get(pg_key, "-"))
+            set_cell_margins(c0, top=12, bottom=12, left=20, right=20)
+            set_cell_margins(c1, top=12, bottom=12, left=20, right=20)
+            _style_table_cell(c0, font_size=8.6, align=WD_ALIGN_PARAGRAPH.LEFT)
+            _style_table_cell(c1, font_size=8.6, bold=True, align=WD_ALIGN_PARAGRAPH.RIGHT)
+
+    add_toc_block("DAFTAR ISI", [
+        ("Halaman Judul & Identitas Anggota Kelompok 1", "COVER"),
+        ("Abstrak (Bahasa Indonesia & Bahasa Inggris)", "ABSTRAK"),
+        ("Daftar Isi, Daftar Tabel, dan Daftar Gambar", "TOC"),
+        ("BAB I. Pendahuluan dan Identifikasi Masalah", "BAB I"),
+        ("BAB II. Landasan Teori dan Studi Literatur", "BAB II"),
+        ("BAB III. Dataset dan Pra-pemrosesan Data", "BAB III"),
+        ("BAB IV. Perancangan Sistem dan Arsitektur Model", "BAB IV"),
+        ("BAB V. Implementasi dan Skenario Eksperimen", "BAB V"),
+        ("BAB VI. Hasil, Evaluasi, dan Analisis", "BAB VI"),
+        ("BAB VII. Kesimpulan, Keterbatasan, dan Pengembangan", "BAB VII"),
+        ("Daftar Pustaka (12 Rujukan Format IEEE)", "DAFTAR PUSTAKA"),
+        ("Lampiran (Pembagian Kerja, Transparansi AI, Log Audit Release)", "LAMPIRAN"),
+    ])
+
+    add_toc_block("DAFTAR TABEL", [
+        ("Tabel 1. Identitas dan Pembagian Kerja Awal Kelompok 1 TIF701", "Tabel 1"),
+        ("Tabel 2. Posisi Metodologis Proyek Kelompok 1 terhadap Studi Literatur Terdahulu", "Tabel 2"),
+        ("Tabel 3. Rincian Jumlah Citra Aktual per Kelas dan Partisi Stratified Group Split", "Tabel 3"),
+        ("Tabel 4. Perbandingan Konfigurasi Arsitektur Model A dan Model B Aktual", "Tabel 4"),
+        ("Tabel 5. Rangkuman Metrik Evaluasi Aktual Model A vs Model B (N = 7.262)", "Tabel 5"),
+        ("Tabel 6. Rincian Performa Per-Kelas Aktual pada 7.262 Citra Uji Independen", "Tabel 6"),
+        ("Tabel 7. Lembar Pembagian Kerja dan Bukti Kontribusi Anggota Kelompok 1", "Tabel 7"),
+        ("Tabel 8. Catatan Transparansi Penggunaan Alat Bantu Kecerdasan Buatan", "Tabel 8"),
+    ])
+
+    add_toc_block("DAFTAR GAMBAR", [
+        ("Gambar 1. Grafik Distribusi Frekuensi Sampel Citra per Kelas (Train / Val / Test)", "Gambar 1"),
+        ("Gambar 2. Contoh Visual Citra Asli, Pra-pemrosesan 260×260, dan Augmentasi", "Gambar 2"),
+        ("Gambar 3. Diagram Alur Sistem Bagian 1: Akuisisi, Klastering, & Split Anti-Leakage", "Gambar 3"),
+        ("Gambar 4. Diagram Alur Sistem Bagian 2: Pelatihan GPU, Seleksi, Evaluasi, & Release", "Gambar 4"),
+        ("Gambar 5. Diagram Arsitektur Model A: Custom CNN From Scratch (111.722 Params)", "Gambar 5"),
+        ("Gambar 6. Diagram Arsitektur Model B: EfficientNetV2B2 Transfer Learning (8.783.464)", "Gambar 6"),
+        ("Gambar 7. Kurva Loss, Akurasi, dan Validation Macro-F1 Model A (Custom CNN)", "Gambar 7"),
+        ("Gambar 8. Kurva Loss, Akurasi, dan Validation Macro-F1 Model B (EfficientNetV2B2)", "Gambar 8"),
+        ("Gambar 9. Perbandingan Visual Akurasi, Macro-F1, dan Weighted-F1 Kedua Model", "Gambar 9"),
+        ("Gambar 10. Matriks Konfusi Model A (Custom CNN): Kolaps pada 7 Kelas Mayoritas", "Gambar 10"),
+        ("Gambar 11. Matriks Konfusi Model B (EfficientNetV2B2): Diagonal Kuat 10 Kelas", "Gambar 11"),
+        ("Gambar 12. Contoh Visual Prediksi Aktual Benar dan Salah Model B pada Data Uji", "Gambar 12"),
+    ])
 
     doc.add_page_break()
 
@@ -596,7 +654,7 @@ def build_academic_report(base_dir: Path, output_docx: Path):
     set_table_borders(tab_ds)
     add_caption(doc, "Tabel 3. Rincian Jumlah Citra Aktual per Kelas dan Partisi Stratified Group Split (Total 36.320 Citra)", is_table=True)
 
-    add_figure("dataset_distribution.png", "Gambar 1. Grafik Distribusi Frekuensi Sampel Citra per Kelas pada Train, Validation, dan Test Split", width_in=4.7)
+    add_figure("dataset_distribution.png", "Gambar 1. Grafik Distribusi Frekuensi Sampel Citra per Kelas pada Train, Validation, dan Test Split", width_in=4.4)
 
     add_h2("3.2 Pra-pemrosesan, Augmentasi Data, dan Penanganan Imbalance Kelas")
     doc.add_paragraph(
@@ -605,7 +663,7 @@ def build_academic_report(base_dir: Path, output_docx: Path):
     doc.add_paragraph(
         "Untuk memperkaya variasi orientasi tanpa mengubah integritas data uji, pipeline menyertakan lapisan augmentasi aktif-saat-latihan (RandomFlip horizontal & vertikal, RandomRotation 0,05 mode reflect, RandomZoom 0,05, serta RandomContrast 0,1). Augmentasi ini dinonaktifkan sepenuhnya pada data validasi dan testing. Mengingat adanya ketimpangan jumlah sampel (kelas Virus Mosaik hanya 746 citra dibandingkan TYLCV 10.714 citra), tidak digunakan oversampling sintetis buatan; sebagai gantinya, metrik seleksi model dikunci menggunakan validation Macro-F1 yang memberi bobot adil bagi seluruh kelas minoritas. Gambar 2 memperlihatkan perbandingan visual sebelum dan sesudah pra-pemrosesan serta augmentasi."
     )
-    add_figure("preprocessing_samples.png", "Gambar 2. Contoh Visual Citra Asli, Pasca Pra-pemrosesan Kontrak 260×260, dan Augmentasi Khusus Pelatihan", width_in=4.7)
+    add_figure("preprocessing_samples.png", "Gambar 2. Contoh Visual Citra Asli, Pasca Pra-pemrosesan Kontrak 260×260, dan Augmentasi Khusus Pelatihan", width_in=4.4)
 
     # =========================================================================
     # BAB IV. PERANCANGAN SISTEM DAN ARSITEKTUR MODEL
@@ -614,13 +672,14 @@ def build_academic_report(base_dir: Path, output_docx: Path):
 
     add_h2("4.1 Diagram Alur Sistem End-to-End")
     doc.add_paragraph(
-        "Alur kerja sistem PlantCare-AI dirancang secara modular dan deterministik agar seluruh tahapan mulai dari pengunduhan dataset hingga ekspor model rilis dapat direproduksi ulang dengan konfigurasi tunggal versioned (configs/experiment.yaml). Seperti ditunjukkan pada Gambar 3, data uji (7.262 citra) dikunci terpisah sejak tahap awal partisi grup dan hanya disentuh satu kali setelah pemenang model validasi ditetapkan."
+        "Alur kerja sistem PlantCare-AI dirancang secara modular dan deterministik agar seluruh tahapan mulai dari pengunduhan dataset hingga ekspor model rilis dapat direproduksi ulang dengan konfigurasi tunggal versioned (configs/experiment.yaml). Agar terbaca jelas, alur dibagi menjadi dua tahap berurutan (Gambar 3 dan Gambar 4): Tahap Persiapan Data hingga Penguncian Himpunan Uji (7.262 citra) serta Tahap Pelatihan Komparatif hingga Release."
     )
-    add_figure("system_flowchart.png", "Gambar 3. Diagram Alur Sistem End-to-End Proyek PlantCare-AI (Akuisisi hingga Deployment)", width_in=5.8)
+    add_figure("system_flowchart_part1.png", "Gambar 3. Diagram Alur Sistem Bagian 1: Akuisisi Data, Klastering Grup Daun, Split Anti-Leakage, & Pra-pemrosesan", width_in=6.15)
+    add_figure("system_flowchart_part2.png", "Gambar 4. Diagram Alur Sistem Bagian 2: Pelatihan GPU Tesla T4, Seleksi Validasi, Evaluasi Terkunci, & Release", width_in=6.15)
 
     add_h2("4.2 Arsitektur Jaringan Model A (Custom CNN) dan Model B (EfficientNetV2B2)")
     doc.add_paragraph(
-        "Kedua model dibangun dengan kontrak masukan seragam (260 × 260 × 3 float32) dan lapisan klasifikasi Softmax 10 kelas agar perbandingan eksperimen berlangsung adil (Gambar 4 dan Tabel 4):"
+        "Kedua model dibangun dengan kontrak masukan seragam (260 × 260 × 3 float32) dan lapisan klasifikasi Softmax 10 kelas agar perbandingan eksperimen berlangsung adil (Gambar 5, Gambar 6, dan Tabel 4):"
     )
     doc.add_paragraph(
         "1. Model A (Custom CNN from Scratch): Terdiri atas 3 blok ekstraksi fitur berurutan dengan filter Conv2D (32, 64, dan 128 unit, kernel 3 × 3, padding same, tanpa bias, inisialisasi He normal), masing-masing diikuti BatchNormalization, aktivasi ReLU, dan MaxPooling2D (2 × 2). Representasi spasial akhir (32 × 32 × 128) diagregasi oleh GlobalAveragePooling2D (128 dimensi), melewati Dense(128, ReLU), Dropout(0,3) untuk regularisasi, dan Dense(10, Softmax). Total bobot terukur pada model terlatih adalah 111.722 parameter (111.274 trainable; ukuran berkas 1,36 MB)."
@@ -628,16 +687,19 @@ def build_academic_report(base_dir: Path, output_docx: Path):
     doc.add_paragraph(
         "2. Model B (EfficientNetV2B2 Transfer Learning): Memanfaatkan backbone EfficientNetV2B2 berinisialisasi bobot ImageNet-1k (include_top=False, include_preprocessing=True) yang tersusun atas stage Fused-MBConv pada lapisan bawah serta MBConv + Squeeze-and-Excitation pada lapisan lanjut [2]. Vektor fitur keluaran backbone diagregasi langsung melalui GlobalAveragePooling2D (1.408 fitur), Dropout(0,3), dan lapisan klasifikasi akhir Dense(10, Softmax). Berdasarkan perhitungan graf aktual model rilis Keras v3, arsitektur ini memiliki 8.783.464 parameter total dengan ukuran berkas model 45,15 MB."
     )
-    add_figure("architecture_diagram.png", "Gambar 4. Diagram Arsitektur Neural Network Model A (Custom CNN) vs Model B (EfficientNetV2B2)", width_in=5.8)
+    add_figure("architecture_custom_cnn.png", "Gambar 5. Diagram Arsitektur Model A: Custom CNN From Scratch (111.722 Parameter)", width_in=5.55)
+    add_figure("architecture_efficientnetv2b2.png", "Gambar 6. Diagram Arsitektur Model B: EfficientNetV2B2 Transfer Learning (8.783.464 Parameter)", width_in=5.55)
 
     tab_arch = doc.add_table(rows=1, cols=4)
     tab_arch.alignment = WD_TABLE_ALIGNMENT.CENTER
     ha = tab_arch.rows[0].cells
     ha[0].text, ha[1].text, ha[2].text, ha[3].text = "Komponen Arsitektur", "Model A (Custom CNN)", "Model B (EfficientNetV2B2)", "Rasionalisasi Pemilihan"
+    set_row_cant_split(tab_arch.rows[0], is_header=True)
     for c in ha:
         set_cell_background(c, "EDF2F7")
         set_cell_margins(c)
         _style_table_cell(c, font_size=9.0, bold=True, align=WD_ALIGN_PARAGRAPH.CENTER)
+        c.paragraphs[0].paragraph_format.keep_with_next = True
 
     arch_rows = [
         ("Kontrak Input & Tipe", "260 × 260 × 3 (float32 [0,255])", "260 × 260 × 3 (float32 [0,255])", "Standarisasi resolusi input untuk kedua model."),
@@ -648,7 +710,9 @@ def build_academic_report(base_dir: Path, output_docx: Path):
         ("Loss & Optimizer", "Sparse Cat. Crossentropy; Adam", "Sparse Cat. Crossentropy; Adam", "Label integer sparse 0–9 dengan optimasi gradien adaptif."),
     ]
     for a, b, c_t, d in arch_rows:
-        r = tab_arch.add_row().cells
+        row_obj = tab_arch.add_row()
+        set_row_cant_split(row_obj)
+        r = row_obj.cells
         r[0].text, r[1].text, r[2].text, r[3].text = a, b, c_t, d
         for ic, cell in enumerate(r):
             set_cell_margins(cell)
@@ -688,7 +752,7 @@ def build_academic_report(base_dir: Path, output_docx: Path):
 
     add_h2("6.1 Dinamika Pelatihan dan Seleksi Kandidat Model")
     doc.add_paragraph(
-        "Selama pelatihan di GPU Tesla T4 (1.210,6 detik untuk Model A; 5.390,7 detik total untuk Model B), teramati perbedaan konvergensi yang tajam (Gambar 5 dan Gambar 6). Pada Model A (Custom CNN), akurasi latih naik dari 79,13% menjadi 83,75% pada epoch ke-9, tetapi metrik validasi berosilasi hebat (val_loss melonjak hingga 8,22–17,57) sehingga EarlyStopping menghentikan pelatihan pada epoch ke-9 dan mengunci checkpoint terbaik epoch ke-4 dengan val_macro_f1 hanya 0,1266 (val_loss 8,4943)."
+        "Selama pelatihan di GPU Tesla T4 (1.210,6 detik untuk Model A; 5.390,7 detik total untuk Model B), teramati perbedaan konvergensi yang tajam (Gambar 7 dan Gambar 8). Pada Model A (Custom CNN), akurasi latih naik dari 79,13% menjadi 83,75% pada epoch ke-9, tetapi metrik validasi berosilasi hebat (val_loss melonjak hingga 8,22–17,57) sehingga EarlyStopping menghentikan pelatihan pada epoch ke-9 dan mengunci checkpoint terbaik epoch ke-4 dengan val_macro_f1 hanya 0,1266 (val_loss 8,4943)."
     )
     p_dyn_b = doc.add_paragraph()
     add_rich_runs(p_dyn_b, [
@@ -696,8 +760,8 @@ def build_academic_report(base_dir: Path, output_docx: Path):
         ("−5", "sup"),
         ", performa validasi melonjak stabil hingga epoch ke-20 mencapai puncak terbaik val_accuracy 69,43%, val_loss 1,0448, dan val_macro_f1 0,6250 (tanpa tanda overfitting ekstrem). Protokol seleksi (selection.json) mengunci EfficientNetV2B2 sebagai model rilis terpilih sebelum data uji dibuka.",
     ])
-    add_figure("training_curves_custom_cnn.png", "Gambar 5. Kurva Loss, Akurasi, dan Validation Macro-F1 Model A (Custom CNN, Stop Epoch 9)", width_in=5.2)
-    add_figure("training_curves_efficientnetv2b2.png", "Gambar 6. Kurva Loss, Akurasi, dan Validation Macro-F1 Model B (EfficientNetV2B2, 10 Ep Head + 20 Ep FT)", width_in=5.2)
+    add_figure("training_curves_custom_cnn.png", "Gambar 7. Kurva Loss, Akurasi, dan Validation Macro-F1 Model A (Custom CNN, Stop Epoch 9)", width_in=4.8)
+    add_figure("training_curves_efficientnetv2b2.png", "Gambar 8. Kurva Loss, Akurasi, dan Validation Macro-F1 Model B (EfficientNetV2B2, 10 Ep Head + 20 Ep FT)", width_in=4.8)
 
     add_h2("6.2 Perbandingan Performa Komprehensif pada Data Uji Terkunci (7.262 Citra)")
     p_eval = doc.add_paragraph()
@@ -705,7 +769,7 @@ def build_academic_report(base_dir: Path, output_docx: Path):
     add_rich_runs(p_eval, [
         "Setelah model dikunci, evaluasi dijalankan satu kali pada 7.262 citra test set murni yang belum pernah dilihat. Karena kelas tidak seimbang, evaluasi menekankan Macro-F1 pada Persamaan (4) (dengan ",
         ("C", "i"),
-        " = 10 kelas) bersama Accuracy, Macro Precision, Macro Recall, Weighted-F1, dan latensi pada Tabel 5 serta Gambar 7:",
+        " = 10 kelas) bersama Accuracy, Macro Precision, Macro Recall, Weighted-F1, dan latensi pada Tabel 5 serta Gambar 9:",
     ])
     add_equation(doc, [
         "Macro-F1  =  (1 / ", ("C", "i"), ") · ∑", ("c", "isub"), ("=1..", "sub"), ("C", "isub"),
@@ -758,11 +822,11 @@ def build_academic_report(base_dir: Path, output_docx: Path):
     set_table_borders(tab_res)
     add_caption(doc, "Tabel 5. Rangkuman Metrik Evaluasi Aktual Model A vs Model B pada 7.262 Citra Uji Independen", is_table=True)
 
-    add_figure("model_comparison.png", "Gambar 7. Perbandingan Visual Akurasi, Macro-F1, dan Weighted-F1 antara Custom CNN dan EfficientNetV2B2", width_in=4.5)
+    add_figure("model_comparison.png", "Gambar 9. Perbandingan Visual Akurasi, Macro-F1, dan Weighted-F1 antara Custom CNN dan EfficientNetV2B2", width_in=4.3)
 
     add_h2("6.3 Kinerja Per-Kelas, Matriks Konfusi, dan Analisis Kesalahan")
     doc.add_paragraph(
-        "Pemeriksaan metrik per-kelas (Tabel 6) serta matriks konfusi ternormalisasi (Gambar 8 dan Gambar 9) mengungkap penyebab rendahnya kinerja Model A sekaligus kekuatan serta celah Model B. Model A mengalami kehancuran klasifikasi (majority collapse): 7 dari 10 kelas mendapat Precision, Recall, dan F1 tepat 0,00%, sementara mayoritas prediksi tersedot ke kelas dominan TYLCV (Recall 92,39%, namun Precision hanya 39,43%) dan Healthy (Recall 96,37%, Precision 38,50%)."
+        "Pemeriksaan metrik per-kelas (Tabel 6) serta matriks konfusi ternormalisasi (Gambar 10 dan Gambar 11) mengungkap penyebab rendahnya kinerja Model A sekaligus kekuatan serta celah Model B. Model A mengalami kehancuran klasifikasi (majority collapse): 7 dari 10 kelas mendapat Precision, Recall, dan F1 tepat 0,00%, sementara mayoritas prediksi tersedot ke kelas dominan TYLCV (Recall 92,39%, namun Precision hanya 39,43%) dan Healthy (Recall 96,37%, Precision 38,50%)."
     )
 
     tab_pc = doc.add_table(rows=1, cols=7)
@@ -809,17 +873,17 @@ def build_academic_report(base_dir: Path, output_docx: Path):
     set_table_borders(tab_pc)
     add_caption(doc, "Tabel 6. Rincian Performa Per-Kelas Aktual pada 7.262 Citra Uji Independen", is_table=True)
 
-    add_figure("confusion_matrix_custom_cnn.png", "Gambar 8. Matriks Konfusi Model A (Custom CNN): Kolaps pada 7 Kelas Mayoritas ke TYLCV/Healthy", width_in=4.5)
-    add_figure("confusion_matrix_efficientnetv2b2.png", "Gambar 9. Matriks Konfusi Model B (EfficientNetV2B2): Diagonal Kuat Disertai False-Healthy pada Lesi Dini", width_in=4.5)
+    add_figure("confusion_matrix_custom_cnn.png", "Gambar 10. Matriks Konfusi Model A (Custom CNN): Kolaps pada 7 Kelas Mayoritas ke TYLCV/Healthy", width_in=4.2)
+    add_figure("confusion_matrix_efficientnetv2b2.png", "Gambar 11. Matriks Konfusi Model B (EfficientNetV2B2): Diagonal Kuat Disertai False-Healthy pada Lesi Dini", width_in=4.2)
 
     doc.add_paragraph(
         "Berdasarkan log kesalahan aktual (results/final/metrics.json), 5 kesalahan terbanyak pada Model B berturut-turut adalah: "
         "(1) Target Spot terprediksi sebagai Healthy (427 citra / 75,7%); (2) Spider Mites terprediksi sebagai Healthy (344 citra / 51,5%); "
         "(3) Septoria Leaf Spot terprediksi sebagai Healthy (145 citra); (4) Late Blight terprediksi sebagai Healthy (142 citra); dan "
         "(5) Bacterial Spot tertukar ke Target Spot (121 citra), di samping kasus klasik Early Blight yang tertukar ke Late Blight (55 citra). "
-        "Sebagaimana ditunjukkan secara visual pada Gambar 10, infeksi awal Target Spot atau Spider Mites kerap hanya berupa bercak kecil di ujung daun atau stippling tipis di atas lamina hijau yang masih luas, sehingga pada resolusi resize 260 × 260 piksel sinyalnya kalah dominan dibandingkan latar daun hijau sehat. Sebaliknya, pada kelas berfitur global mencolok seperti TYLCV (98,18% Recall, F1 96,05%) dan ToMV (93,33% Recall, F1 71,07%), transfer learning mengenali pola infeksi secara sangat presisi."
+        "Sebagaimana ditunjukkan secara visual pada Gambar 12, infeksi awal Target Spot atau Spider Mites kerap hanya berupa bercak kecil di ujung daun atau stippling tipis di atas lamina hijau yang masih luas, sehingga pada resolusi resize 260 × 260 piksel sinyalnya kalah dominan dibandingkan latar daun hijau sehat. Sebaliknya, pada kelas berfitur global mencolok seperti TYLCV (98,18% Recall, F1 96,05%) dan ToMV (93,33% Recall, F1 71,07%), transfer learning mengenali pola infeksi secara sangat presisi."
     )
-    add_figure("prediction_examples.png", "Gambar 10. Contoh Visual Prediksi Aktual Benar dan Salah Model B pada Citra Data Uji Terkunci", width_in=4.7)
+    add_figure("prediction_examples.png", "Gambar 12. Contoh Visual Prediksi Aktual Benar dan Salah Model B pada Citra Data Uji Terkunci", width_in=4.5)
 
     add_h2("6.4 Trade-Off Kompleksitas Komputasi, Latensi, dan Uji Parity Reload")
     doc.add_paragraph(
@@ -976,13 +1040,68 @@ def convert_docx_to_pdf(input_docx: Path, output_pdf: Path):
         return False
 
 
+def extract_pdf_page_map(pdf_path: Path) -> dict[str, str]:
+    """Scan generated PDF pages and record exact page numbers for TOC, tables, and figures."""
+    import re
+    import pypdf
+
+    reader = pypdf.PdfReader(str(pdf_path))
+    pmap = {"COVER": "1"}
+    body_start_idx = 0
+    for idx, page in enumerate(reader.pages):
+        txt = page.extract_text() or ""
+        pno = str(idx + 1)
+        if "ABSTRAK" in txt and "ABSTRAK" not in pmap:
+            pmap["ABSTRAK"] = pno
+        if "DAFTAR ISI, TABEL, DAN GAMBAR" in txt and "TOC" not in pmap:
+            pmap["TOC"] = pno
+        if re.search(r"\bTabel 1\.", txt) and "Tabel 1" not in pmap:
+            pmap["Tabel 1"] = pno
+        if re.search(r"BAB I\.\s+PENDAHULUAN", txt) and "DAFTAR ISI" not in txt:
+            if body_start_idx == 0:
+                body_start_idx = idx
+
+    for idx in range(body_start_idx, len(reader.pages)):
+        txt = reader.pages[idx].extract_text() or ""
+        pno = str(idx + 1)
+        for key, pat in [
+            ("BAB I", r"BAB I\."), ("BAB II", r"BAB II\."), ("BAB III", r"BAB III\."),
+            ("BAB IV", r"BAB IV\."), ("BAB V", r"BAB V\."), ("BAB VI", r"BAB VI\."),
+            ("BAB VII", r"BAB VII\."), ("DAFTAR PUSTAKA", r"DAFTAR PUSTAKA"), ("LAMPIRAN", r"\bLAMPIRAN\b"),
+        ]:
+            if key not in pmap and re.search(pat, txt):
+                pmap[key] = pno
+        for k in range(2, 9):
+            tkey = f"Tabel {k}"
+            if tkey not in pmap and re.search(rf"\bTabel {k}\.", txt):
+                pmap[tkey] = pno
+        for k in range(1, 13):
+            gkey = f"Gambar {k}"
+            if gkey not in pmap and re.search(rf"\bGambar {k}\.", txt):
+                pmap[gkey] = pno
+    pmap["_TOTAL_PAGES"] = str(len(reader.pages))
+    return pmap
+
+
 if __name__ == "__main__":
     base = Path(__file__).resolve().parent.parent.parent
     sub_dir = base / "submission"
     out_docx = sub_dir / "Kelompok_01_TIF701_Laporan.docx"
     out_pdf = sub_dir / "Kelompok_01_TIF701_Laporan.pdf"
-    build_academic_report(base, out_docx)
-    convert_docx_to_pdf(out_docx, out_pdf)
+
+    build_academic_report(base, out_docx, page_map=None)
+    if convert_docx_to_pdf(out_docx, out_pdf):
+        prev_map = {}
+        for _ in range(3):
+            cur_map = extract_pdf_page_map(out_pdf)
+            if cur_map == prev_map:
+                break
+            prev_map = cur_map
+            build_academic_report(base, out_docx, page_map=cur_map)
+            convert_docx_to_pdf(out_docx, out_pdf)
+        b1 = int(cur_map.get("BAB I", 4))
+        dp = int(cur_map.get("DAFTAR PUSTAKA", int(cur_map.get("_TOTAL_PAGES", 20)) - 2))
+        print(f"[OK] Converged TOC page_map (Total={cur_map.get('_TOTAL_PAGES')}, Body BAB I-VII={b1}..{dp - 1} = {dp - b1} pages)")
 
     # Sync back to parent workspace submission/ if running inside PlantCare-AI
     parent_sub = base.parent / "submission"

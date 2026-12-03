@@ -405,12 +405,228 @@ def generate_prediction_examples(out_path: Path):
     plt.close()
 
 
+def generate_system_flowchart_part1(out_path: Path):
+    """Part 1 flowchart (large readable A4 width): Data acquisition, grouping, split & preprocessing."""
+    _configure_academic_rc()
+    fig, ax = plt.subplots(figsize=(8.6, 3.2), dpi=300)
+    ax.set_xlim(0, 1)
+    ax.set_ylim(0, 1)
+    ax.axis("off")
+
+    ax.text(0.5, 0.935, "Diagram Alur Sistem (Bagian 1): Persiapan Data, Split Anti-Leakage, & Pra-pemrosesan",
+            ha="center", va="center", fontsize=11.5, fontweight="bold", color="#0F172A")
+    ax.text(0.5, 0.87, "Tahap I — Akuisisi Dataset PlantVillage, Pengelompokan Identitas Daun, dan Kontrak Input Seragam",
+            ha="center", va="center", fontsize=8.8, style="italic", color="#475569")
+
+    _rect(ax, 0.015, 0.17, 0.97, 0.63, "", fc="#F8FAFC", ec="#94A3B8", lw=0.95, ls="--")
+    ax.text(0.03, 0.76, "TAHAP I: AKUISISI DATA, KLASTERING GRUP DAUN, & PRA-PEMROSESAN",
+            ha="left", va="center", fontsize=8.4, fontweight="bold", color="#1E3A5F")
+
+    y1, h1, w1 = 0.355, 0.355, 0.21
+    xs1 = [0.035, 0.275, 0.515, 0.755]
+    steps = [
+        ("Mulai / Akuisisi Data", "PlantVillage Tomato (Color)\nRev. 9e97599 | CC BY-SA 3.0\nN = 36.320 Citra | 10 Kelas", "#FFFFFF", "#0F766E", 1.35, 0.045),
+        ("Klastering Identitas Daun", "Connected Components:\nleaf_id + SHA256 + Pixel Hash\n18.147 Grup Independen", "#FFFFFF", "#1E3A5F", 1.25, 0.0),
+        ("StratifiedGroupKFold", "Train: 23.248 (64,01%)\nVal: 5.810 (16,00%)\nTest: 7.262 (19,99%) | 0 Leakage", "#FFFFFF", "#1E3A5F", 1.25, 0.0),
+        ("Kontrak Pra-pemrosesan", "Resize Bilinear 260×260×3\nfloat32 [0, 255] (Semua Split)\nAugmentasi Khusus Saat Train", "#FFFFFF", "#1E3A5F", 1.25, 0.0),
+    ]
+    for idx, (t, b, fc, ec, lw, r) in enumerate(steps):
+        _rect(ax, xs1[idx], y1, w1, h1, t, b, fc=fc, ec=ec, tc=ec, lw=lw, r=r, fs_t=9.2, fs_b=8.1)
+        if idx < 3:
+            _arrow(ax, xs1[idx] + w1, y1 + h1 / 2, xs1[idx + 1], y1 + h1 / 2, lw=1.25)
+
+    # Guard indicator & handoff note
+    _ortho_line(ax, [(0.62, y1), (0.62, 0.24), (0.965, 0.24)], color="#991B1B", lw=1.15, ls="--", arrow_end=True)
+    ax.text(0.49, 0.24, "Himpunan Uji (7.262 Citra) Dikunci Ketat  →  Langsung ke Evaluasi Tahap III (Gambar 4)",
+            ha="center", va="center", fontsize=8.0, fontweight="bold", color="#991B1B",
+            bbox=dict(boxstyle="square,pad=0.22", fc="#FEF2F2", ec="#DC2626", lw=0.8), zorder=6)
+
+    ax.text(0.5, 0.075,
+            "Keluaran Menuju Tahap II (Gambar 4):  Data Train & Validation Terproses (260×260×3)  +  Himpunan Uji Terkunci",
+            ha="center", va="center", fontsize=8.3, color="#334155")
+
+    plt.tight_layout()
+    out_path.parent.mkdir(parents=True, exist_ok=True)
+    plt.savefig(out_path, dpi=300, bbox_inches="tight", facecolor="#FFFFFF")
+    plt.close()
+
+
+def generate_system_flowchart_part2(out_path: Path):
+    """Part 2 flowchart (large readable A4 width): GPU training, model selection, locked test & release."""
+    _configure_academic_rc()
+    fig, ax = plt.subplots(figsize=(8.6, 4.1), dpi=300)
+    ax.set_xlim(0, 1)
+    ax.set_ylim(0, 1)
+    ax.axis("off")
+
+    ax.text(0.5, 0.945, "Diagram Alur Sistem (Bagian 2): Pelatihan GPU, Seleksi, Evaluasi, & Release",
+            ha="center", va="center", fontsize=11.5, fontweight="bold", color="#0F172A")
+    ax.text(0.5, 0.892, "Tahap II–IV — Eksekusi NVIDIA Tesla T4, Penguncian Kandidat Validation Macro-F1, dan Pengujian Terkunci",
+            ha="center", va="center", fontsize=8.8, style="italic", color="#475569")
+
+    _rect(ax, 0.015, 0.24, 0.425, 0.59, "", fc="#F8FAFC", ec="#94A3B8", lw=0.95, ls="--")
+    ax.text(0.03, 0.795, "TAHAP II: PELATIHAN KOMPARATIF (GPU T4)",
+            ha="left", va="center", fontsize=8.3, fontweight="bold", color="#1E3A5F")
+
+    _rect(ax, 0.46, 0.24, 0.525, 0.59, "", fc="#F8FAFC", ec="#94A3B8", lw=0.95, ls="--")
+    ax.text(0.475, 0.795, "TAHAP III & IV: SELEKSI, EVALUASI, & RELEASE",
+            ha="left", va="center", fontsize=8.3, fontweight="bold", color="#1E3A5F")
+
+    # Model B & Model A parallel training boxes
+    _rect(ax, 0.035, 0.535, 0.385, 0.215,
+          "Model B: EfficientNetV2B2 (Transfer Learning)",
+          "Bobot ImageNet-1k (8.783.464 params | 45,15 MB)\nFase 1: Head (10 ep, LR 1e-3) | Fase 2: FT Top-30 (20 ep, 1e-5)",
+          fc="#FFFFFF", ec="#0F766E", tc="#0F766E", lw=1.3, fs_t=9.0, fs_b=8.0)
+
+    _rect(ax, 0.035, 0.275, 0.385, 0.215,
+          "Model A: Custom CNN (Baseline Scratch)",
+          "3-Blok Conv2D (111.722 params | 1,36 MB | He Init)\nAdam LR 1e-3 | EarlyStopping Berhenti di Epoch 9",
+          fc="#FFFFFF", ec="#9A3412", tc="#9A3412", lw=1.3, fs_t=9.0, fs_b=8.0)
+
+    # Converge into Selection Diamond
+    _diamond(ax, 0.545, 0.51, 0.145, 0.27,
+             "Seleksi Model\nmax(val_macro_f1)\nB2: 0,6250\nCNN: 0,1266",
+             fc="#FFFFFF", ec="#1E3A5F", lw=1.25, fs=7.8)
+
+    _ortho_line(ax, [(0.42, 0.6425), (0.445, 0.6425), (0.445, 0.51), (0.4725, 0.51)], lw=1.2, arrow_end=True)
+    _ortho_line(ax, [(0.42, 0.3825), (0.445, 0.3825), (0.445, 0.51)], lw=1.2, arrow_end=False)
+
+    # Locked Test Evaluation
+    _rect(ax, 0.645, 0.375, 0.15, 0.27,
+          "Uji Test Terkunci",
+          "N = 7.262 Unseen\nB2: 69,43% | F1 62,58%\nCNN: 36,59% | 12,69%",
+          fc="#FFFFFF", ec="#1E3A5F", tc="#1E3A5F", lw=1.25, fs_t=8.6, fs_b=7.7)
+    _arrow(ax, 0.6175, 0.51, 0.645, 0.51, lw=1.25)
+
+    # Release Capsule
+    _rect(ax, 0.82, 0.375, 0.155, 0.27,
+          "Selesai / Release",
+          "model.keras (45,15 MB)\nParity Diff = 0,0\nDemo CLI & Web App",
+          fc="#FFFFFF", ec="#0F766E", tc="#0F766E", lw=1.35, r=0.045, fs_t=8.6, fs_b=7.6)
+    _arrow(ax, 0.795, 0.51, 0.82, 0.51, lw=1.25)
+
+    # Guard input from Stage I directly into Locked Test Evaluation (bottom route)
+    _ortho_line(ax, [(0.23, 0.155), (0.72, 0.155), (0.72, 0.375)],
+                color="#991B1B", lw=1.2, ls="--", arrow_end=True)
+    ax.text(0.45, 0.155, "Himpunan Uji Terkunci dari Tahap I (7.262 Citra) — Masuk Hanya Sekali Saat Pengujian Final",
+            ha="center", va="center", fontsize=8.0, fontweight="bold", color="#991B1B",
+            bbox=dict(boxstyle="square,pad=0.22", fc="#FEF2F2", ec="#DC2626", lw=0.8), zorder=6)
+
+    ax.text(0.5, 0.055,
+            "Keterangan Simbol:   Kapsul = Release Akhir   |   Persegi Panjang = Proses Training & Uji   |   Belah Ketupat = Keputusan Seleksi",
+            ha="center", va="center", fontsize=8.1, color="#334155")
+
+    plt.tight_layout()
+    out_path.parent.mkdir(parents=True, exist_ok=True)
+    plt.savefig(out_path, dpi=300, bbox_inches="tight", facecolor="#FFFFFF")
+    plt.close()
+
+
+def _draw_arch_stack(ax, x, w, shp_x, ys, h, blocks):
+    """Shared vertical layer-stack renderer for single-model architecture diagrams."""
+    ax.text(shp_x, max(ys) + h + 0.032, "Output Shape", ha="center", va="center",
+            fontsize=8.6, fontweight="bold", style="italic", color="#475569")
+    for idx, (t, b, fc, ec, ls, shp) in enumerate(blocks):
+        yb = ys[idx]
+        _rect(ax, x, yb, w, h, t, b, fc=fc, ec=ec, tc=ec, lw=1.2, ls=ls, fs_t=9.4, fs_b=8.3)
+        ax.text(shp_x, yb + h / 2, shp, ha="center", va="center",
+                fontsize=8.7, fontweight="bold", color="#1E293B")
+        if idx < len(blocks) - 1:
+            _arrow(ax, x + w / 2, yb, x + w / 2, ys[idx + 1] + h, color="#334155", lw=1.2)
+
+
+def _draw_arch_legend(ax):
+    """Shared bottom legend strip for single-model architecture diagrams."""
+    _rect(ax, 0.03, 0.015, 0.94, 0.068, "", fc="#FFFFFF", ec="#CBD5E1", lw=0.9)
+    _rect(ax, 0.05, 0.031, 0.032, 0.036, "", fc="#FFF7ED", ec="#0F766E", lw=1.2, ls="-")
+    ax.text(0.092, 0.049, "Garis Penuh = Trainable (Bobot Diperbarui)", ha="left", va="center", fontsize=8.2, color="#1E293B")
+    _rect(ax, 0.41, 0.031, 0.032, 0.036, "", fc="#F1F5F9", ec="#64748B", lw=1.2, ls="--")
+    ax.text(0.452, 0.049, "Garis Putus = Frozen (Bobot Dikunci)", ha="left", va="center", fontsize=8.2, color="#1E293B")
+    _rect(ax, 0.72, 0.031, 0.032, 0.036, "", fc="#FFFFFF", ec="#475569", lw=1.2, ls=":")
+    ax.text(0.762, 0.049, "Garis Titik = Khusus Saat Train", ha="left", va="center", fontsize=8.2, color="#1E293B")
+
+
+def generate_architecture_custom_cnn(out_path: Path):
+    """Dedicated large-scale A4 diagram for Model A (Custom CNN from Scratch)."""
+    _configure_academic_rc()
+    fig, ax = plt.subplots(figsize=(8.2, 5.2), dpi=300)
+    ax.set_xlim(0, 1)
+    ax.set_ylim(0, 1)
+    ax.axis("off")
+
+    ax.text(0.5, 0.962, "Arsitektur Model A: Custom CNN From Scratch (Baseline)",
+            ha="center", va="center", fontsize=12.2, fontweight="bold", color="#7C2D12")
+    ax.text(0.5, 0.922, "111.722 Parameter Total (111.274 Trainable)  |  Ukuran Bobot: 1,36 MB  |  Inisialisasi He Normal",
+            ha="center", va="center", fontsize=9.0, style="italic", color="#475569")
+
+    _rect(ax, 0.03, 0.10, 0.94, 0.79, "", fc="#FAFAFA", ec="#9A3412", lw=1.25)
+    blocks_a = [
+        ("Input & Training Augmentation", "Input RGB float32 [0, 255] + RandomFlip / Rot / Zoom / Contrast", "#FFFFFF", "#475569", ":", "(260 × 260 × 3)"),
+        ("Normalisasi Internal", "Rescaling(1.0 / 255.0)  →  rentang nilai [0,0, 1,0]", "#FFFFFF", "#1E3A5F", "-", "(260 × 260 × 3)"),
+        ("Blok Konvolusi 1   [992 params]", "Conv2D(32, 3×3, same, no-bias) + BatchNorm + ReLU + MaxPool(2×2)", "#FFF7ED", "#9A3412", "-", "(130 × 130 × 32)"),
+        ("Blok Konvolusi 2   [18.688 params]", "Conv2D(64, 3×3, same, no-bias) + BatchNorm + ReLU + MaxPool(2×2)", "#FFF7ED", "#9A3412", "-", "(65 × 65 × 64)"),
+        ("Blok Konvolusi 3   [74.240 params]", "Conv2D(128, 3×3, same, no-bias) + BatchNorm + ReLU + MaxPool(2×2)", "#FFF7ED", "#9A3412", "-", "(32 × 32 × 128)"),
+        ("Agregasi Fitur & Dense   [16.512 params]", "GlobalAveragePooling2D  →  Dense(128, ReLU)  →  Dropout(0,3)", "#F1F5F9", "#1E3A5F", "-", "(128)"),
+        ("Output Layer   [1.290 params]", "Dense(10, Softmax, float32)  |  Adam LR = 1e-3  |  Sparse Cat. CE", "#FEF2F2", "#991B1B", "-", "(10 Kelas)"),
+    ]
+    ys = [0.765 - i * 0.105 for i in range(7)]
+    _draw_arch_stack(ax, x=0.055, w=0.66, shp_x=0.84, ys=ys, h=0.072, blocks=blocks_a)
+    _draw_arch_legend(ax)
+
+    plt.tight_layout()
+    out_path.parent.mkdir(parents=True, exist_ok=True)
+    plt.savefig(out_path, dpi=300, bbox_inches="tight", facecolor="#FFFFFF")
+    plt.close()
+
+
+def generate_architecture_efficientnetv2b2(out_path: Path):
+    """Dedicated large-scale A4 diagram for Model B (EfficientNetV2B2 Transfer Learning)."""
+    _configure_academic_rc()
+    fig, ax = plt.subplots(figsize=(8.2, 5.4), dpi=300)
+    ax.set_xlim(0, 1)
+    ax.set_ylim(0, 1)
+    ax.axis("off")
+
+    ax.text(0.5, 0.962, "Arsitektur Model B: EfficientNetV2B2 Transfer Learning (Model Terpilih)",
+            ha="center", va="center", fontsize=12.0, fontweight="bold", color="#065F46")
+    ax.text(0.5, 0.922, "8.783.464 Parameter Total  |  Ukuran Bobot: 45,15 MB  |  Pretrained ImageNet-1k + Fine-Tuning Top-30",
+            ha="center", va="center", fontsize=9.0, style="italic", color="#475569")
+
+    _rect(ax, 0.03, 0.10, 0.94, 0.79, "", fc="#FAFAFA", ec="#0F766E", lw=1.25)
+
+    # Backbone wrapper around blocks 1..3 (placed strictly left of central arrow x=0.385)
+    _rect(ax, 0.045, 0.365, 0.68, 0.372, "", fc="#FFFFFF", ec="#0F766E", lw=1.05, ls="-.")
+    ax.text(0.06, 0.712, "Backbone EfficientNetV2B2\n(349 Layer | 8.769.374 Params)",
+            ha="left", va="center", fontsize=8.0, fontweight="bold", style="italic", color="#0F766E", linespacing=1.18, zorder=5)
+
+    blocks_b = [
+        ("Input & Training Augmentation", "Input RGB float32 [0, 255] + RandomFlip / Rot / Zoom / Contrast", "#FFFFFF", "#475569", ":", "(260 × 260 × 3)"),
+        ("Pre-processing & Stage Awal (Frozen)", "include_preprocessing=True + Blok Fused-MBConv (ImageNet-1k Frozen)", "#F1F5F9", "#64748B", "--", "(260×260×3 → mid)"),
+        ("Backbone Tengah (Frozen)", "Blok MBConv + Squeeze-and-Excitation (319 lapisan bawah tetap beku)", "#F1F5F9", "#64748B", "--", "(17 × 17 × N)"),
+        ("Top-30 Layers Backbone   [Fine-Tuning]", "Fase 1: Frozen (10 ep)  |  Fase 2: Top 30 Layer Unfrozen (BN Frozen)", "#ECFDF5", "#0F766E", "-", "(9 × 9 × 1408)"),
+        ("Feature Aggregation & Regularisasi", "GlobalAveragePooling2D (1.408 fitur)  →  Dropout(0,3)", "#F1F5F9", "#1E3A5F", "-", "(1408)"),
+        ("Output Layer   [14.090 params]", "Dense(10, Softmax, float32)  |  Fase 1 LR=1e-3  →  Fase 2 LR=1e-5", "#ECFDF5", "#065F46", "-", "(10 Kelas)"),
+    ]
+    yb_coords = [0.770, 0.605, 0.492, 0.378, 0.245, 0.125]
+    _draw_arch_stack(ax, x=0.06, w=0.65, shp_x=0.84, ys=yb_coords, h=0.077, blocks=blocks_b)
+    _draw_arch_legend(ax)
+
+    plt.tight_layout()
+    out_path.parent.mkdir(parents=True, exist_ok=True)
+    plt.savefig(out_path, dpi=300, bbox_inches="tight", facecolor="#FFFFFF")
+    plt.close()
+
+
 def generate_all_diagrams():
     generate_system_flowchart(FIG_DIR / "system_flowchart.png")
+    generate_system_flowchart_part1(FIG_DIR / "system_flowchart_part1.png")
+    generate_system_flowchart_part2(FIG_DIR / "system_flowchart_part2.png")
     generate_architecture_diagram(FIG_DIR / "architecture_diagram.png")
+    generate_architecture_custom_cnn(FIG_DIR / "architecture_custom_cnn.png")
+    generate_architecture_efficientnetv2b2(FIG_DIR / "architecture_efficientnetv2b2.png")
     generate_preprocessing_samples(FIG_DIR / "preprocessing_samples.png")
     generate_prediction_examples(FIG_DIR / "prediction_examples.png")
-    print("[OK] Generated all 4 IEEE-style diagrams in", FIG_DIR)
+    print("[OK] Generated all IEEE-style & A4-readable split diagrams in", FIG_DIR)
 
 
 if __name__ == "__main__":

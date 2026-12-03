@@ -61,10 +61,10 @@ Saat `python demo.py` dijalankan, Anda akan disajikan menu interaktif:
 
 ## 3. Berkas Luaran Pengumpulan Tugas (Folder `submission/`)
 
-1. **`Kelompok_01_TIF701_Laporan.pdf`** (1,14 MB): Laporan lengkap proyek akhir 20 halaman (14 halaman teks isi utama BAB I–VII, memenuhi ketentuan dosen 10–15 halaman), format IEEE 12 referensi, 10 gambar diagram alur/arsitektur/grafik/contoh, 7 tabel lengkap hasil aktual & pembagian kerja anggota.
-2. **`Kelompok_01_TIF701_Laporan.docx`** (6,34 MB): Master naskah laporan format Microsoft Word (identitas anggota terisi lengkap pada sampul & lampiran).
+1. **`Kelompok_01_TIF701_Laporan.pdf`** (1,41 MB): Laporan lengkap proyek akhir 20 halaman (14 halaman teks isi utama BAB I–VII, memenuhi ketentuan dosen 10–15 halaman), format IEEE 12 referensi, 12 gambar (diagram alur/arsitektur terpecah besar & grafik hasil), 8 tabel lengkap, serta Daftar Isi/Tabel/Gambar otomatis berhalaman.
+2. **`Kelompok_01_TIF701_Laporan.docx`** (6,46 MB): Master naskah laporan format Microsoft Word (identitas anggota terisi lengkap pada sampul & lampiran).
 3. **`Kelompok_01_TIF701_Presentasi.pptx`** (6,17 MB): Slide presentasi sidang 12 slide terintegrasi grafik, diagram arsitektur, matriks konfusi, kartu metrik, identitas anggota, dan speaker notes.
-4. **`Kelompok_01_TIF701_Kode_Program.zip`** (6,61 MB): Paket kode program lengkap, konfigurasi, test `pytest`, artefak eksperimen, skrip demo, dan 10 sampel citra.
+4. **`Kelompok_01_TIF701_Kode_Program.zip`** (7,68 MB): Paket kode program lengkap, konfigurasi, test `pytest`, artefak eksperimen, 14 grafik/diagram PNG, skrip demo, dan 10 sampel citra.
 5. **`model.keras`** (45.15 MB, SHA256: `270e05ce7e...`): Bobot model release final Keras v3 terlatih GPU Tesla T4.
 6. **`manifest.json`**: Daftar inventaris berkas, ukuran, dan checksum SHA256 seluruh deliverable.
 
